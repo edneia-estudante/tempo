@@ -1,0 +1,3247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#8D2036" />
+  <meta name="description" content="O dia em que o tempo parou — Escape Room Pedagógico sobre medidas de tempo para o 3º ano do Ensino Fundamental. Autoria: Edneia Angélica Gomes." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tempo Parou" />
+  <title>O dia em que o tempo parou — Escape Room Pedagógico</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="imagens/icone-192.png" />
+  <link rel="apple-touch-icon" href="imagens/icone-192.png" />
+
+  <!-- Fontes amigáveis Fredoka e Nunito com fallback local seguro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-main: #E4E4C5;
+      --bg-card: #D3E4C5;
+      --bg-card-light: #F2F5E8;
+      --accent-green: #B9D48B;
+      --accent-green-dark: #4B6B24;
+      --accent-green-hover: #A5C672;
+      --wine: #8D2036;
+      --wine-dark: #5F1121;
+      --wine-soft: rgba(141, 32, 54, 0.12);
+      --red-alert: #CE0A31;
+      --text-main: #2A1217;
+      --text-muted: #4C2B32;
+      --gold: #D9A438;
+      --white: #FFFFFF;
+
+      --font-title: 'Fredoka', 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif;
+      --font-body: 'Nunito', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+      /* Margem externa equivalente a ~2mm responsiva */
+      --outer-margin: clamp(6px, 0.6vw, 10px);
+      --radius-lg: clamp(14px, 1.8vw, 22px);
+      --radius-md: clamp(10px, 1.3vw, 16px);
+      --shadow-card: 0 8px 20px rgba(95, 17, 33, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      padding: var(--outer-margin);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(185, 212, 139, 0.45) 0%, transparent 32%),
+        radial-gradient(circle at 88% 82%, rgba(141, 32, 54, 0.08) 0%, transparent 36%);
+    }
+
+    /* Container Principal do Jogo */
+    #app-shell {
+      width: 100%;
+      max-width: 1440px;
+      height: calc(100dvh - (var(--outer-margin) * 2));
+      min-height: 300px;
+      background-color: var(--bg-main);
+      border: 3px solid var(--wine);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Barra Superior Discreta (aparece nas telas internas) */
+    .top-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: clamp(6px, 1vh, 10px) clamp(12px, 1.6vw, 20px);
+      background-color: var(--bg-card);
+      border-bottom: 2px solid var(--wine);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .top-hud.hidden {
+      display: none;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-title);
+      font-weight: 700;
+      font-size: clamp(1rem, 1.8vw, 1.35rem);
+      color: var(--wine);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 400px;
+    }
+
+    .hud-progress-bar {
+      flex: 1;
+      height: 12px;
+      background-color: var(--bg-main);
+      border: 2px solid var(--wine);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hud-progress-fill {
+      height: 100%;
+      background-color: var(--accent-green-dark);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .hud-progress-text {
+      font-size: clamp(0.88rem, 1.35vw, 1.05rem);
+      font-weight: 800;
+      color: var(--wine-dark);
+      white-space: nowrap;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Área de Conteúdo das Telas */
+    #screen-container {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: clamp(10px, 1.6vh, 18px) clamp(12px, 1.8vw, 24px);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .screen-view {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      animation: screenFadeIn 0.28s ease-out;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Layout em Duas Colunas com Mesma Altura */
+    .two-col-equal-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(12px, 2vw, 24px);
+      width: 100%;
+      height: 100%;
+      align-items: stretch;
+    }
+
+    /* Caixa Padrão com Altura Igualada (Esquerda e Direita) */
+    .equal-col-card {
+      background-color: var(--bg-card);
+      border: 2.5px solid var(--wine);
+      border-radius: var(--radius-md);
+      padding: clamp(12px, 1.8vh, 20px) clamp(14px, 2vw, 24px);
+      box-shadow: 0 4px 12px rgba(95, 17, 33, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    /* Coluna Esquerda com Ilustração Quadrada (1:1) */
+    .illustration-col {
+      background-color: var(--bg-card);
+      border: 2.5px solid var(--wine);
+      border-radius: var(--radius-md);
+      padding: clamp(10px, 1.4vh, 16px);
+      box-shadow: 0 4px 12px rgba(95, 17, 33, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .illustration-frame {
+      width: 100%;
+      height: 100%;
+      max-width: min(100%, 72vh);
+      max-height: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: calc(var(--radius-md) - 4px);
+      border: 3px solid var(--wine);
+      background-color: var(--bg-card-light);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: auto;
+    }
+
+    .illustration-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .illustration-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #E4E4C5 0%, #D3E4C5 100%);
+    }
+
+    .illustration-fallback svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Tipografia Ampliada e Responsiva */
+    .typo-h1 {
+      font-family: var(--font-title);
+      color: var(--wine);
+      font-size: clamp(1.5rem, 3.1vw, 2.55rem);
+      line-height: 1.15;
+      font-weight: 700;
+    }
+
+    .typo-h2 {
+      font-family: var(--font-title);
+      color: var(--wine);
+      font-size: clamp(1.35rem, 2.5vw, 2.1rem);
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .typo-subtitle {
+      font-family: var(--font-body);
+      color: var(--wine-dark);
+      font-size: clamp(1.02rem, 1.65vw, 1.32rem);
+      font-weight: 800;
+    }
+
+    .typo-body {
+      font-size: clamp(1.08rem, 1.8vw, 1.45rem);
+      line-height: 1.42;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .typo-question {
+      font-size: clamp(1.12rem, 1.85vw, 1.5rem);
+      line-height: 1.35;
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    .typo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background-color: var(--wine);
+      color: var(--white);
+      font-family: var(--font-title);
+      font-size: clamp(0.9rem, 1.35vw, 1.12rem);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      width: fit-content;
+    }
+
+    /* Botões Gerais */
+    .btn {
+      font-family: var(--font-title);
+      font-weight: 600;
+      border: 2.5px solid var(--wine);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.14s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      text-align: center;
+      line-height: 1.2;
+      color: var(--text-main);
+      background-color: var(--accent-green);
+      box-shadow: 0 3px 0 var(--wine);
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--accent-green-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97) translateY(1px);
+      box-shadow: 0 1px 0 var(--wine);
+    }
+
+    .btn:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--red-alert);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-green);
+      color: var(--wine-dark);
+      padding: clamp(11px, 1.6vh, 16px) clamp(18px, 2.4vw, 28px);
+      font-size: clamp(1.12rem, 1.8vw, 1.42rem);
+    }
+
+    .btn-wine {
+      background-color: var(--wine);
+      color: var(--white);
+      padding: clamp(11px, 1.6vh, 16px) clamp(18px, 2.4vw, 28px);
+      font-size: clamp(1.12rem, 1.8vw, 1.42rem);
+    }
+
+    .btn-wine:hover:not(:disabled) {
+      background-color: var(--wine-dark);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card-light);
+      color: var(--wine-dark);
+      padding: clamp(9px, 1.3vh, 13px) clamp(14px, 1.8vw, 22px);
+      font-size: clamp(0.98rem, 1.45vw, 1.2rem);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-main);
+    }
+
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: clamp(0.88rem, 1.25vw, 1.05rem);
+      border-width: 2px;
+      box-shadow: 0 2px 0 var(--wine);
+    }
+
+    /* Botões de Nível de Dificuldade */
+    .level-btn {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      text-align: left;
+      padding: clamp(10px, 1.4vh, 16px) clamp(14px, 1.8vw, 22px);
+      background-color: var(--bg-card-light);
+      border: 2.5px solid var(--wine);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--wine);
+      transition: transform 0.14s ease, background-color 0.18s ease;
+    }
+
+    .level-btn:hover {
+      background-color: var(--accent-green);
+      transform: translateX(3px);
+    }
+
+    .level-btn:active {
+      transform: scale(0.98);
+    }
+
+    .level-btn-title {
+      font-family: var(--font-title);
+      font-size: clamp(1.15rem, 1.85vw, 1.48rem);
+      font-weight: 700;
+      color: var(--wine);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .level-btn-desc {
+      font-family: var(--font-body);
+      font-size: clamp(0.96rem, 1.4vw, 1.18rem);
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    /* Tela de Questão — Colunas Iguais */
+    .question-left-card {
+      background-color: var(--bg-card);
+      border: 2.5px solid var(--wine);
+      border-radius: var(--radius-md);
+      padding: clamp(10px, 1.5vh, 16px) clamp(14px, 1.8vw, 22px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      height: 100%;
+      min-height: 0;
+      gap: clamp(6px, 1vh, 12px);
+      overflow-y: auto;
+    }
+
+    .question-right-card {
+      background-color: var(--bg-card);
+      border: 2.5px solid var(--wine);
+      border-radius: var(--radius-md);
+      padding: clamp(10px, 1.5vh, 16px) clamp(14px, 1.8vw, 22px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      min-height: 0;
+      gap: clamp(8px, 1.2vh, 14px);
+    }
+
+    .question-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .analog-clock-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 110px;
+      max-height: 245px;
+      width: 100%;
+    }
+
+    .analog-clock-wrap svg {
+      height: 100%;
+      max-height: clamp(125px, 28vh, 235px);
+      width: auto;
+      max-width: 100%;
+      filter: drop-shadow(0 4px 8px rgba(95, 17, 33, 0.16));
+    }
+
+    .question-prompt-box {
+      width: 100%;
+      background-color: var(--bg-card-light);
+      border: 2px solid var(--wine);
+      border-radius: var(--radius-md);
+      padding: clamp(10px, 1.4vh, 16px) clamp(12px, 1.6vw, 18px);
+      text-align: center;
+    }
+
+    /* Cronômetro Regressivo */
+    .timer-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background-color: var(--bg-card-light);
+      border: 2px solid var(--wine);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+    }
+
+    .timer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-title);
+      font-weight: 700;
+      font-size: clamp(1.05rem, 1.65vw, 1.35rem);
+      color: var(--wine-dark);
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 12px;
+      background-color: var(--bg-main);
+      border-radius: 999px;
+      border: 2px solid var(--wine);
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background-color: var(--accent-green-dark);
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+
+    .timer-box.timer-urgent {
+      border-color: var(--red-alert);
+      background-color: #FDECEF;
+      animation: gentlePulse 1s ease-in-out infinite;
+    }
+
+    .timer-box.timer-urgent .timer-header {
+      color: var(--red-alert);
+    }
+
+    .timer-box.timer-urgent .timer-fill {
+      background-color: var(--red-alert);
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    /* Alternativas A, B, C, D preenchendo toda a altura da caixa direita */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(8px, 1.3vh, 14px);
+      width: 100%;
+      height: 100%;
+      flex: 1;
+    }
+
+    .option-btn {
+      width: 100%;
+      flex: 1;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 1.6vw, 18px);
+      padding: clamp(10px, 1.4vh, 16px) clamp(14px, 1.8vw, 22px);
+      background-color: var(--bg-card-light);
+      border: 2.5px solid var(--wine);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 0 3px 0 var(--wine);
+      transition: transform 0.14s ease, background-color 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background-color: var(--accent-green);
+      transform: translateX(3px);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .option-letter {
+      width: clamp(38px, 4.6vh, 48px);
+      height: clamp(38px, 4.6vh, 48px);
+      border-radius: 50%;
+      background-color: var(--wine);
+      color: var(--white);
+      font-family: var(--font-title);
+      font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-text {
+      font-family: var(--font-body);
+      font-size: clamp(1.15rem, 1.9vw, 1.52rem);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* Cadeado Final — Colunas Iguais */
+    .padlock-inputs {
+      display: flex;
+      justify-content: center;
+      gap: clamp(10px, 1.6vw, 18px);
+      margin: 4px 0;
+    }
+
+    .digit-box {
+      width: clamp(50px, 6.2vw, 72px);
+      height: clamp(58px, 7.6vh, 80px);
+      border: 3px solid var(--wine);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-card-light);
+      color: var(--wine-dark);
+      font-family: var(--font-title);
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: 700;
+      text-align: center;
+      box-shadow: inset 0 3px 6px rgba(95, 17, 33, 0.14);
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .numpad-btn {
+      padding: clamp(7px, 1.1vh, 11px) 4px;
+      font-family: var(--font-title);
+      font-size: clamp(1.08rem, 1.6vw, 1.32rem);
+      font-weight: 700;
+      background-color: var(--bg-card-light);
+      border: 2px solid var(--wine);
+      border-radius: 10px;
+      color: var(--wine-dark);
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--wine);
+    }
+
+    .numpad-btn:hover {
+      background-color: var(--accent-green);
+    }
+
+    .numpad-btn:active {
+      transform: scale(0.95);
+    }
+
+    .clue-cards-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(8px, 1.3vh, 14px);
+      height: 100%;
+      flex: 1;
+    }
+
+    .clue-card {
+      background-color: var(--bg-card-light);
+      border: 2.5px solid var(--wine);
+      border-radius: var(--radius-md);
+      padding: clamp(10px, 1.4vh, 16px) clamp(14px, 1.8vw, 20px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1;
+      gap: 4px;
+    }
+
+    .clue-card.unlocked {
+      background-color: #EDF6E0;
+      border-color: var(--accent-green-dark);
+    }
+
+    .clue-card.locked {
+      background-color: #EFEAD8;
+      opacity: 0.92;
+    }
+
+    .clue-card-title {
+      font-family: var(--font-title);
+      font-size: clamp(1.02rem, 1.55vw, 1.28rem);
+      font-weight: 700;
+      color: var(--wine);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clue-card-text {
+      font-size: clamp(0.98rem, 1.48vw, 1.22rem);
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.32;
+    }
+
+    /* Cartão de Destaque (Explicação / Pista / Resumo) */
+    .highlight-panel {
+      background-color: var(--bg-card-light);
+      border: 2.5px solid var(--wine);
+      border-radius: var(--radius-md);
+      padding: clamp(12px, 1.6vh, 18px) clamp(14px, 1.8vw, 20px);
+    }
+
+    .highlight-panel.clue-glow {
+      background-color: #F4FAEA;
+      border-color: var(--accent-green-dark);
+      animation: clueGlow 2.2s ease-in-out infinite;
+    }
+
+    @keyframes clueGlow {
+      0%, 100% { box-shadow: 0 0 0 rgba(185, 212, 139, 0); }
+      50% { box-shadow: 0 0 18px rgba(75, 107, 36, 0.35); }
+    }
+
+    /* Resumo da Vitória */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background-color: var(--bg-card-light);
+      border: 2px solid var(--wine);
+      border-radius: var(--radius-md);
+      padding: clamp(10px, 1.3vh, 14px);
+    }
+
+    .summary-item {
+      font-size: clamp(0.98rem, 1.45vw, 1.2rem);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .summary-item span {
+      color: var(--wine);
+      font-family: var(--font-title);
+    }
+
+    /* Confetes e Engrenagens */
+    .confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 25;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 12px;
+      height: 16px;
+      border-radius: 3px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105vh) rotate(540deg);
+      }
+    }
+
+    .spin-slow {
+      transform-origin: center;
+      animation: spinGear 14s linear infinite;
+    }
+
+    @keyframes spinGear {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Modal de Instruções de Instalação PWA e Retomada */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(42, 18, 23, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background-color: var(--bg-main);
+      border: 3px solid var(--wine);
+      border-radius: var(--radius-lg);
+      max-width: 560px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Toggle Modo Sem Limite de Tempo */
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--bg-card-light);
+      border: 2px solid var(--wine);
+      border-radius: 999px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: clamp(0.95rem, 1.4vw, 1.16rem);
+      color: var(--wine-dark);
+      width: fit-content;
+    }
+
+    .toggle-pill input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--wine);
+      cursor: pointer;
+    }
+
+    /* Banner de aviso de rotação em retrato muito estreito */
+    .portrait-hint {
+      display: none;
+      background-color: var(--wine);
+      color: var(--white);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 10px;
+      flex-shrink: 0;
+    }
+
+    @media (orientation: portrait) and (max-width: 640px) {
+      .portrait-hint {
+        display: block;
+      }
+      .two-col-equal-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+      .illustration-col {
+        max-height: 34vh;
+      }
+      .illustration-frame {
+        max-height: 30vh;
+        width: auto;
+      }
+    }
+
+    /* Otimização para celulares na horizontal (ex.: 7 cm x 15,5 cm -> ~360px x 760px) */
+    @media (orientation: landscape) and (max-height: 440px) {
+      #screen-container {
+        padding: 6px 10px;
+      }
+      .two-col-equal-grid {
+        gap: 10px;
+      }
+      .equal-col-card,
+      .question-left-card,
+      .question-right-card,
+      .illustration-col {
+        padding: 8px 12px;
+      }
+      .illustration-frame {
+        max-height: calc(100dvh - 50px);
+      }
+      .typo-h1 {
+        font-size: clamp(1.18rem, 2.6vw, 1.55rem);
+      }
+      .typo-h2 {
+        font-size: clamp(1.1rem, 2.3vw, 1.42rem);
+      }
+      .typo-body {
+        font-size: clamp(0.96rem, 1.85vw, 1.15rem);
+        line-height: 1.28;
+      }
+      .typo-question {
+        font-size: clamp(1rem, 1.9vw, 1.2rem);
+        line-height: 1.24;
+      }
+      .analog-clock-wrap {
+        min-height: 82px;
+      }
+      .analog-clock-wrap svg {
+        max-height: 105px;
+      }
+      .option-btn {
+        min-height: 38px;
+        padding: 6px 12px;
+      }
+      .option-letter {
+        width: 30px;
+        height: 30px;
+        font-size: 1rem;
+      }
+      .option-text {
+        font-size: clamp(1rem, 1.95vw, 1.22rem);
+      }
+      .btn-primary, .btn-wine {
+        padding: 8px 16px;
+        font-size: 1.05rem;
+      }
+      .btn-secondary {
+        padding: 6px 12px;
+        font-size: 0.92rem;
+      }
+      .level-btn {
+        padding: 6px 12px;
+      }
+      .level-btn-title {
+        font-size: 1.05rem;
+      }
+      .level-btn-desc {
+        font-size: 0.88rem;
+      }
+      .digit-box {
+        width: 44px;
+        height: 46px;
+        font-size: 1.45rem;
+      }
+      .numpad-btn {
+        padding: 4px 2px;
+        font-size: 0.95rem;
+      }
+      .clue-card {
+        padding: 6px 10px;
+      }
+      .clue-card-title {
+        font-size: 0.92rem;
+      }
+      .clue-card-text {
+        font-size: 0.9rem;
+      }
+    }
+
+    /* Respeito à preferência de redução de movimento */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .spin-slow {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <div class="portrait-hint" role="status">
+      📱 Dica: gire o celular na posição horizontal para uma melhor experiência!
+    </div>
+
+    <!-- Barra Superior de Controle e Progresso -->
+    <header id="top-hud" class="top-hud hidden" aria-label="Controles da partida">
+      <div class="hud-brand">
+        <span>🕰️</span>
+        <span>O dia em que o tempo parou</span>
+      </div>
+
+      <div id="hud-progress-wrap" class="hud-progress-wrap" aria-label="Progresso geral da missão">
+        <div class="hud-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="hud-progressbar">
+          <div class="hud-progress-fill" id="hud-progress-fill"></div>
+        </div>
+        <span class="hud-progress-text" id="hud-progress-text">0/15</span>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="hud-sound-btn" aria-label="Alternar som">
+          🔊 SOM LIGADO
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="hud-fullscreen-btn" aria-label="Alternar tela cheia">
+          ⛶ TELA CHEIA
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="hud-home-btn" aria-label="Voltar à tela inicial">
+          🏠 INÍCIO
+        </button>
+      </div>
+    </header>
+
+    <!-- Área Dinâmica das Telas -->
+    <main id="screen-container" tabindex="-1"></main>
+
+    <!-- Camada de Confetes na Vitória -->
+    <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+  </div>
+
+  <!-- Modal de Ajuda para Instalação PWA -->
+  <div id="install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="modal-card">
+      <h2 id="install-modal-title" class="typo-h2">📲 Instalar o Jogo no Dispositivo</h2>
+      <p id="install-modal-body" class="typo-body"></p>
+      <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+        <button type="button" class="btn btn-primary" id="close-install-modal">ENTENDI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Retomada de Partida Salva -->
+  <div id="resume-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resume-modal-title">
+    <div class="modal-card">
+      <h2 id="resume-modal-title" class="typo-h2">🕰️ Missão em Andamento!</h2>
+      <p id="resume-modal-body" class="typo-body">
+        Encontramos uma partida salva anteriormente. Deseja continuar de onde parou ou iniciar um novo jogo?
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; margin-top:6px;">
+        <button type="button" class="btn btn-secondary" id="btn-new-game-modal">INICIAR NOVO JOGO</button>
+        <button type="button" class="btn btn-primary" id="btn-resume-game-modal">CONTINUAR PARTIDA</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* =========================================================================
+       1. BANCO DE QUESTÕES, PISTAS E SENHAS (45 QUESTÕES — 3 NÍVEIS × 3 BLOCOS)
+       ========================================================================= */
+    const BLOCK_NAMES = {
+      1: "APRENDIZ",
+      2: "VETERANO",
+      3: "MESTRE"
+    };
+
+    const LEVEL_LABELS = {
+      facil: "FÁCIL",
+      medio: "MÉDIO",
+      dificil: "DIFÍCIL"
+    };
+
+    const FINAL_PASSWORDS = {
+      facil: "1129",
+      medio: "2212",
+      dificil: "8304"
+    };
+
+    const CLUES_DATA = {
+      facil: [
+        {
+          id: "pista-facil-1",
+          nivel: "facil",
+          bloco: 1,
+          enunciado: "LUCIANA SAI DE CASA PARA IR À ESCOLA ÀS 6H E CHEGA ÀS 7H. QUANTO TEMPO ELA GASTA NO TRAJETO?",
+          respostaInterna: "1"
+        },
+        {
+          id: "pista-facil-2",
+          nivel: "facil",
+          bloco: 2,
+          enunciado: "SE EU SAÍ DE CASA ÀS 10 HORAS E GASTEI 2 HORAS PARA CHEGAR AO TRABALHO, QUE HORAS EU CHEGUEI AO TRABALHO?",
+          respostaInterna: "12"
+        },
+        {
+          id: "pista-facil-3",
+          nivel: "facil",
+          bloco: 3,
+          enunciado: "PAULO GASTA 3 HORAS PARA SE DESLOCAR DO TRABALHO ATÉ A SUA CASA. SE ELE SAI DO TRABALHO ÀS 6 HORAS, QUE HORAS ELE CHEGA EM CASA?",
+          respostaInterna: "9"
+        }
+      ],
+      medio: [
+        {
+          id: "pista-medio-1",
+          nivel: "medio",
+          bloco: 1,
+          enunciado: "A QUE HORAS EU TEREI QUE SAIR DE CASA PARA CHEGAR À CASA DA MINHA IRMÃ ÀS 4 HORAS, SE EU GASTO 2 HORAS NO TRAJETO?",
+          respostaInterna: "2"
+        },
+        {
+          id: "pista-medio-2",
+          nivel: "medio",
+          bloco: 2,
+          enunciado: "SE EU CHEGUEI À CASA DA MINHA AMIGA ÀS 6 HORAS, DEPOIS DE VIAJAR POR 4 HORAS, A QUE HORAS EU COMECEI A VIAGEM?",
+          respostaInterna: "2"
+        },
+        {
+          id: "pista-medio-3",
+          nivel: "medio",
+          bloco: 3,
+          enunciado: "SE AGORA SÃO 11H40, QUE HORAS SERÃO DAQUI A 20 MINUTOS?",
+          respostaInterna: "12"
+        }
+      ],
+      dificil: [
+        {
+          id: "pista-dificil-1",
+          nivel: "dificil",
+          bloco: 1,
+          enunciado: "SE AGORA SÃO 9H10, QUE HORAS ERAM 70 MINUTOS ATRÁS?",
+          respostaInterna: "8"
+        },
+        {
+          id: "pista-dificil-2",
+          nivel: "dificil",
+          bloco: 2,
+          enunciado: "QUANTOS MINUTOS HÁ EM MEIA HORA?",
+          respostaInterna: "30"
+        },
+        {
+          id: "pista-dificil-3",
+          nivel: "dificil",
+          bloco: 3,
+          enunciado: "QUAL NÚMERO MARCA 16 HORAS NO RELÓGIO DE PONTEIROS?",
+          respostaInterna: "4"
+        }
+      ]
+    };
+
+    const QUESTIONS_DB = [
+      /* ---------------- NÍVEL FÁCIL — BLOCO 1 (APRENDIZ) ---------------- */
+      {
+        id: "facil-aprendiz-q1", nivel: "facil", bloco: 1, numero: 1,
+        hora: 4, minuto: 0,
+        enunciado: "QUANTAS HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["5 HORAS", "12 HORAS", "3 HORAS", "4 HORAS"],
+        gabarito: "D",
+        explicacao: "O ponteiro menor (das horas) aponta exatamente para o 4, e o ponteiro maior (dos minutos) aponta para o 12. Portanto, são 4 horas."
+      },
+      {
+        id: "facil-aprendiz-q2", nivel: "facil", bloco: 1, numero: 2,
+        hora: 6, minuto: 0,
+        enunciado: "QUANTAS HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["6 HORAS", "12 HORAS", "3 HORAS", "4 HORAS"],
+        gabarito: "A",
+        explicacao: "O ponteiro menor aponta para o número 6 e o ponteiro maior está no 12, marcando 6 horas."
+      },
+      {
+        id: "facil-aprendiz-q3", nivel: "facil", bloco: 1, numero: 3,
+        hora: 3, minuto: 0,
+        enunciado: "QUANTAS HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["6 HORAS", "12 HORAS", "3 HORAS", "4 HORAS"],
+        gabarito: "C",
+        explicacao: "O ponteiro pequeno aponta para o 3 e o ponteiro grande está no 12, indicando 3 horas."
+      },
+      {
+        id: "facil-aprendiz-q4", nivel: "facil", bloco: 1, numero: 4,
+        hora: 5, minuto: 0,
+        enunciado: "QUANTAS HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["6 HORAS", "12 HORAS", "5 HORAS", "4 HORAS"],
+        gabarito: "C",
+        explicacao: "O ponteiro das horas está apontando para o 5 e o dos minutos está no 12. São 5 horas."
+      },
+      {
+        id: "facil-aprendiz-q5", nivel: "facil", bloco: 1, numero: 5,
+        hora: 2, minuto: 0,
+        enunciado: "QUANTAS HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["2 HORAS", "12 HORAS", "3 HORAS", "4 HORAS"],
+        gabarito: "A",
+        explicacao: "O ponteiro menor aponta para o 2 e o maior está no 12, marcando 2 horas."
+      },
+
+      /* ---------------- NÍVEL FÁCIL — BLOCO 2 (VETERANO) ---------------- */
+      {
+        id: "facil-veterano-q1", nivel: "facil", bloco: 2, numero: 1,
+        hora: 1, minuto: 5,
+        enunciado: "QUE HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["1:03", "1:05", "2:01", "1:10"],
+        gabarito: "B",
+        explicacao: "O ponteiro das horas está no 1 e o dos minutos aponta para o número 1, que vale 5 minutos. São 1:05."
+      },
+      {
+        id: "facil-veterano-q2", nivel: "facil", bloco: 2, numero: 2,
+        hora: 2, minuto: 10,
+        enunciado: "QUE HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["2:05", "2:50", "2:10", "2 HORAS"],
+        gabarito: "C",
+        explicacao: "O ponteiro das horas está no 2 e o dos minutos aponta para o 2 (2 × 5 = 10 minutos). São 2:10."
+      },
+      {
+        id: "facil-veterano-q3", nivel: "facil", bloco: 2, numero: 3,
+        hora: 1, minuto: 15,
+        enunciado: "QUE HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["1:03", "1:30", "1:15", "3 HORAS"],
+        gabarito: "C",
+        explicacao: "O ponteiro menor está logo após o 1 e o maior aponta para o 3 (3 × 5 = 15 minutos). São 1:15."
+      },
+      {
+        id: "facil-veterano-q4", nivel: "facil", bloco: 2, numero: 4,
+        hora: 2, minuto: 20,
+        enunciado: "QUE HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["2:40", "12 HORAS", "2:04", "2:20"],
+        gabarito: "D",
+        explicacao: "O ponteiro menor passou um pouco do 2 e o maior aponta para o 4 (4 × 5 = 20 minutos). São 2:20."
+      },
+      {
+        id: "facil-veterano-q5", nivel: "facil", bloco: 2, numero: 5,
+        hora: 1, minuto: 25,
+        enunciado: "QUE HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["1:25", "1:05", "1:50", "5 HORAS"],
+        gabarito: "A",
+        explicacao: "O ponteiro das horas está entre 1 e 2, e o dos minutos aponta para o 5 (5 × 5 = 25 minutos). São 1:25."
+      },
+
+      /* ---------------- NÍVEL FÁCIL — BLOCO 3 (MESTRE) ---------------- */
+      {
+        id: "facil-mestre-q1", nivel: "facil", bloco: 3, numero: 1,
+        hora: 1, minuto: 30,
+        enunciado: "QUE HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["1:06", "1:30", "6:01", "1:60"],
+        gabarito: "B",
+        explicacao: "O ponteiro das horas está no meio entre 1 e 2, e o dos minutos está no 6 (30 minutos). São 1:30."
+      },
+      {
+        id: "facil-mestre-q2", nivel: "facil", bloco: 3, numero: 2,
+        hora: 2, minuto: 30,
+        enunciado: "QUE HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["2:06", "3 HORAS", "2:30", "2 HORAS"],
+        gabarito: "C",
+        explicacao: "O ponteiro das horas está entre 2 e 3, e o dos minutos aponta para o 6 (30 minutos). São 2:30."
+      },
+      {
+        id: "facil-mestre-q3", nivel: "facil", bloco: 3, numero: 3,
+        hora: 3, minuto: 30,
+        enunciado: "QUE HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["3:30", "6 HORAS", "3:06", "3 HORAS"],
+        gabarito: "A",
+        explicacao: "O ponteiro das horas está entre 3 e 4, e o ponteiro dos minutos está no 6 (30 minutos). São 3:30."
+      },
+      {
+        id: "facil-mestre-q4", nivel: "facil", bloco: 3, numero: 4,
+        hora: 2, minuto: 20,
+        enunciado: "QUE HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["2:40", "12 HORAS", "2:04", "2:20"],
+        gabarito: "D",
+        explicacao: "O ponteiro das horas está logo depois do 2 e o dos minutos aponta para o 4 (20 minutos). São 2:20."
+      },
+      {
+        id: "facil-mestre-q5", nivel: "facil", bloco: 3, numero: 5,
+        hora: 6, minuto: 30,
+        enunciado: "QUE HORAS O RELÓGIO ESTÁ MARCANDO?",
+        alternativas: ["6:30", "6 HORAS", "6:06", "5 HORAS"],
+        gabarito: "A",
+        explicacao: "O ponteiro das horas está entre 6 e 7, e o ponteiro dos minutos está no 6 (30 minutos). São 6:30."
+      },
+
+      /* ---------------- NÍVEL MÉDIO — BLOCO 1 (APRENDIZ) ---------------- */
+      {
+        id: "medio-aprendiz-q1", nivel: "medio", bloco: 1, numero: 1,
+        hora: 3, minuto: 15,
+        enunciado: "Que horas são?",
+        alternativas: ["3h", "3h15", "3h30", "2h45"],
+        gabarito: "B",
+        explicacao: "O ponteiro menor passou um pouco do 3 e o maior aponta para o 3 (15 minutos). Portanto, são 3h15."
+      },
+      {
+        id: "medio-aprendiz-q2", nivel: "medio", bloco: 1, numero: 2,
+        hora: 9, minuto: 45,
+        enunciado: "Que horas são?",
+        alternativas: ["9h30", "9h45", "10h", "8h45"],
+        gabarito: "B",
+        explicacao: "O ponteiro menor está quase chegando ao 10 (ainda é 9h) e o maior aponta para o 9 (45 minutos). São 9h45."
+      },
+      {
+        id: "medio-aprendiz-q3", nivel: "medio", bloco: 1, numero: 3,
+        hora: 5, minuto: 20,
+        enunciado: "Que horas são?",
+        alternativas: ["5h20", "5h30", "4h20", "6h20"],
+        gabarito: "A",
+        explicacao: "O ponteiro menor passou do 5 e o maior aponta para o 4 (4 × 5 = 20 minutos). São 5h20."
+      },
+      {
+        id: "medio-aprendiz-q4", nivel: "medio", bloco: 1, numero: 4,
+        hora: 14, minuto: 0,
+        enunciado: "João começou a estudar à tarde, no horário marcado no relógio, e terminou às 15h. Quanto tempo ele estudou?",
+        alternativas: ["30 minutos", "1 hora", "2 horas", "15 minutos"],
+        gabarito: "B",
+        explicacao: "À tarde, o ponteiro no 2 representa 14h. De 14h até 15h passa exatamente 1 hora."
+      },
+      {
+        id: "medio-aprendiz-q5", nivel: "medio", bloco: 1, numero: 5,
+        hora: 8, minuto: 0,
+        enunciado: "Uma aula começa no horário marcado no relógio e termina às 10h. Quanto tempo dura?",
+        alternativas: ["30 minutos", "1 hora", "2 horas", "45 minutos"],
+        gabarito: "C",
+        explicacao: "O relógio marca 8h. De 8h até 10h (10 − 8 = 2) a aula dura 2 horas."
+      },
+
+      /* ---------------- NÍVEL MÉDIO — BLOCO 2 (VETERANO) ---------------- */
+      {
+        id: "medio-veterano-q1", nivel: "medio", bloco: 2, numero: 1,
+        hora: 6, minuto: 30,
+        enunciado: "Maria acorda no horário marcado no relógio. Quanto tempo ela tem para se arrumar, se o transporte escolar passa às 7 horas?",
+        alternativas: ["40 min", "30 min", "10 min", "50 min"],
+        gabarito: "B",
+        explicacao: "O relógio marca 6h30. Como 1 hora tem 60 minutos, de 6h30 até 7h faltam 30 minutos."
+      },
+      {
+        id: "medio-veterano-q2", nivel: "medio", bloco: 2, numero: 2,
+        hora: 4, minuto: 0,
+        enunciado: "Um filme começa no horário marcado no relógio e termina às 5h30. Quanto tempo dura?",
+        alternativas: ["1 hora", "1h30", "2 horas", "30 minutos"],
+        gabarito: "B",
+        explicacao: "O relógio marca 4h. De 4h até 5h temos 1 hora, mais 30 minutos até 5h30: total de 1h30."
+      },
+      {
+        id: "medio-veterano-q3", nivel: "medio", bloco: 2, numero: 3,
+        hora: 8, minuto: 20,
+        enunciado: "Que horas são?",
+        alternativas: ["8h10", "8h20", "8h30", "9h20"],
+        gabarito: "B",
+        explicacao: "O ponteiro menor está logo após o 8 e o maior aponta para o 4 (20 minutos). São 8h20."
+      },
+      {
+        id: "medio-veterano-q4", nivel: "medio", bloco: 2, numero: 4,
+        hora: 6, minuto: 45,
+        enunciado: "Que horas são?",
+        alternativas: ["6h30", "6h45", "7h", "5h45"],
+        gabarito: "B",
+        explicacao: "O ponteiro menor está entre 6 e 7 (mais perto do 7) e o maior aponta para o 9 (45 minutos). São 6h45."
+      },
+      {
+        id: "medio-veterano-q5", nivel: "medio", bloco: 2, numero: 5,
+        hora: 10, minuto: 0,
+        enunciado: "Observe o relógio. Que horário os ponteiros indicarão daqui a 3 horas?",
+        alternativas: ["1h", "11h30", "11h", "12h"],
+        gabarito: "A",
+        explicacao: "O relógio marca 10h. Avançando 3 horas no mostrador de 12 horas: 11h, 12h e depois 1h."
+      },
+
+      /* ---------------- NÍVEL MÉDIO — BLOCO 3 (MESTRE) ---------------- */
+      {
+        id: "medio-mestre-q1", nivel: "medio", bloco: 3, numero: 1,
+        hora: 18, minuto: 45,
+        enunciado: "Se são 18h45, que horas serão daqui a 15 minutos?",
+        alternativas: ["18h", "19h", "19h15", "18h30"],
+        gabarito: "B",
+        explicacao: "Como 45 minutos + 15 minutos = 60 minutos (1 hora inteira), após 18h45 serão 19h."
+      },
+      {
+        id: "medio-mestre-q2", nivel: "medio", bloco: 3, numero: 2,
+        hora: 13, minuto: 30,
+        enunciado: "Ana saiu de casa às 13h30 e chegou às 14h. Quanto tempo levou?",
+        alternativas: ["40 min", "50 min", "1h", "30 min"],
+        gabarito: "D",
+        explicacao: "De 13h30 até completar 14h faltam exatamente 30 minutos."
+      },
+      {
+        id: "medio-mestre-q3", nivel: "medio", bloco: 3, numero: 3,
+        hora: 10, minuto: 0,
+        enunciado: "Um desenho dura 25 minutos. Se começou às 10h, que horas termina?",
+        alternativas: ["10h20", "10h45", "10h25", "10h35"],
+        gabarito: "C",
+        explicacao: "Somando 25 minutos às 10h00, o desenho termina às 10h25."
+      },
+      {
+        id: "medio-mestre-q4", nivel: "medio", bloco: 3, numero: 4,
+        hora: 7, minuto: 50,
+        enunciado: "Se são 7h50, quanto falta para 8h?",
+        alternativas: ["5 min", "10 min", "15 min", "20 min"],
+        gabarito: "B",
+        explicacao: "Uma hora tem 60 minutos. De 50 minutos até 60 minutos (60 − 50) faltam 10 minutos."
+      },
+      {
+        id: "medio-mestre-q5", nivel: "medio", bloco: 3, numero: 5,
+        hora: 15, minuto: 0,
+        enunciado: "Um passeio começou às 15h e terminou às 18h30. Quanto tempo durou?",
+        alternativas: ["2h30", "3h", "3h30", "4h"],
+        gabarito: "C",
+        explicacao: "De 15h até 18h são 3 horas, mais 30 minutos até 18h30: duração de 3h30."
+      },
+
+      /* ---------------- NÍVEL DIFÍCIL — BLOCO 1 (APRENDIZ) ---------------- */
+      {
+        id: "dificil-aprendiz-q1", nivel: "dificil", bloco: 1, numero: 1,
+        hora: 13, minuto: 20,
+        enunciado: "Um filme começou às 13h20 e terminou às 15h10. Quanto tempo durou?",
+        alternativas: ["1h35", "1h45", "1h50", "2h"],
+        gabarito: "C",
+        explicacao: "De 13h20 até 14h20 é 1 hora (60 min). De 14h20 até 15h00 são 40 min, mais 10 min até 15h10 = 1h50."
+      },
+      {
+        id: "dificil-aprendiz-q2", nivel: "dificil", bloco: 1, numero: 2,
+        hora: 18, minuto: 50,
+        enunciado: "Se são 18h50, que horas serão após 30 minutos?",
+        alternativas: ["19h15", "19h20", "19h25", "19h30"],
+        gabarito: "B",
+        explicacao: "Em 10 minutos chega a 19h00. Sobram ainda 20 minutos dos 30, resultando em 19h20."
+      },
+      {
+        id: "dificil-aprendiz-q3", nivel: "dificil", bloco: 1, numero: 3,
+        hora: 7, minuto: 30,
+        enunciado: "Uma aula começa às 7h30 e dura 1h30. Que horas termina?",
+        alternativas: ["9h", "9h10", "9h15", "9h20"],
+        gabarito: "A",
+        explicacao: "7h30 + 1 hora = 8h30. Somando mais 30 minutos a 8h30, chegamos às 9h."
+      },
+      {
+        id: "dificil-aprendiz-q4", nivel: "dificil", bloco: 1, numero: 4,
+        hora: 14, minuto: 20,
+        enunciado: "Pedro saiu às 14h20 e chegou às 15h10. Quanto tempo ele levou?",
+        alternativas: ["30 min", "40 min", "50 min", "20 min"],
+        gabarito: "C",
+        explicacao: "De 14h20 até 15h00 são 40 minutos. Somando mais 10 minutos até 15h10, são 50 minutos."
+      },
+      {
+        id: "dificil-aprendiz-q5", nivel: "dificil", bloco: 1, numero: 5,
+        hora: 10, minuto: 15,
+        enunciado: "Um desenho começou às 10h15 e terminou às 10h50. Quanto tempo durou?",
+        alternativas: ["30 min", "35 min", "40 min", "45 min"],
+        gabarito: "B",
+        explicacao: "Como ambos estão na mesma hora (10h), basta subtrair os minutos: 50 − 15 = 35 minutos."
+      },
+
+      /* ---------------- NÍVEL DIFÍCIL — BLOCO 2 (VETERANO) ---------------- */
+      {
+        id: "dificil-veterano-q1", nivel: "dificil", bloco: 2, numero: 1,
+        hora: 16, minuto: 30,
+        enunciado: "Um treino começou às 16h30 e durou 2h10. Que horas terminou?",
+        alternativas: ["18h50", "18h45", "18h40", "19h"],
+        gabarito: "C",
+        explicacao: "Somamos as horas (16h + 2h = 18h) e os minutos (30 min + 10 min = 40 min): termina às 18h40."
+      },
+      {
+        id: "dificil-veterano-q2", nivel: "dificil", bloco: 2, numero: 2,
+        hora: 13, minuto: 50,
+        enunciado: "Ana começou a estudar às 13h50 e terminou às 15h. Quanto tempo estudou?",
+        alternativas: ["1h10", "1h15", "1h20", "1h25"],
+        gabarito: "A",
+        explicacao: "De 13h50 até 14h00 são 10 minutos, e de 14h00 até 15h00 é 1 hora: total de 1h10."
+      },
+      {
+        id: "dificil-veterano-q3", nivel: "dificil", bloco: 2, numero: 3,
+        hora: 13, minuto: 30,
+        enunciado: "Se são 13h30, que horas serão daqui a 1h30?",
+        alternativas: ["15h15", "16h", "15h", "16h30"],
+        gabarito: "C",
+        explicacao: "13h30 + 1 hora = 14h30. Somando mais 30 minutos a 14h30, chegamos às 15h."
+      },
+      {
+        id: "dificil-veterano-q4", nivel: "dificil", bloco: 2, numero: 4,
+        hora: 8, minuto: 20,
+        enunciado: "Um passeio começou às 8h20 e terminou às 11h30. Quanto tempo durou?",
+        alternativas: ["3h15", "3h25", "3h30", "3h10"],
+        gabarito: "D",
+        explicacao: "Das 8h às 11h são 3 horas, e dos 20 min aos 30 min são 10 minutos: duração de 3h10."
+      },
+      {
+        id: "dificil-veterano-q5", nivel: "dificil", bloco: 2, numero: 5,
+        hora: 12, minuto: 10,
+        enunciado: "Se são 12h10, quanto falta para 14h?",
+        alternativas: ["1h40", "1h45", "1h50", "2h"],
+        gabarito: "C",
+        explicacao: "De 12h10 até 13h00 faltam 50 minutos, e de 13h00 até 14h00 falta 1 hora: total de 1h50."
+      },
+
+      /* ---------------- NÍVEL DIFÍCIL — BLOCO 3 (MESTRE) ---------------- */
+      {
+        id: "dificil-mestre-q1", nivel: "dificil", bloco: 3, numero: 1,
+        hora: 15, minuto: 25,
+        enunciado: "Um jogo começou às 15h25 e terminou às 17h. Quanto tempo durou?",
+        alternativas: ["1h35", "1h40", "1h45", "1h50"],
+        gabarito: "A",
+        explicacao: "De 15h25 até 16h00 faltam 35 minutos (60 − 25), e de 16h00 até 17h00 é 1 hora: total de 1h35."
+      },
+      {
+        id: "dificil-mestre-q2", nivel: "dificil", bloco: 3, numero: 2,
+        hora: 6, minuto: 55,
+        enunciado: "João saiu às 6h55 e chegou às 7h. Quanto tempo levou?",
+        alternativas: ["9 min", "5 min", "10 min", "15 min"],
+        gabarito: "B",
+        explicacao: "De 6h55 até completar 7h00 (60 − 55) passam apenas 5 minutos."
+      },
+      {
+        id: "dificil-mestre-q3", nivel: "dificil", bloco: 3, numero: 3,
+        hora: 10, minuto: 50,
+        enunciado: "Se são 10h50, que horas serão após 1h30?",
+        alternativas: ["12h05", "12h10", "12h15", "12h20"],
+        gabarito: "D",
+        explicacao: "10h50 + 1 hora = 11h50. Somando mais 30 minutos (10 min para 12h + 20 min), serão 12h20."
+      },
+      {
+        id: "dificil-mestre-q4", nivel: "dificil", bloco: 3, numero: 4,
+        hora: 19, minuto: 20,
+        enunciado: "Um filme dura 2h10 e começa às 19h20. Que horas termina?",
+        alternativas: ["21h20", "21h25", "21h30", "21h35"],
+        gabarito: "C",
+        explicacao: "Somando as horas (19h + 2h = 21h) e os minutos (20 min + 10 min = 30 min), termina às 21h30."
+      },
+      {
+        id: "dificil-mestre-q5", nivel: "dificil", bloco: 3, numero: 5,
+        hora: 14, minuto: 35,
+        enunciado: "Se são 14h35, que horas eram 1h30 atrás?",
+        alternativas: ["14h30", "12h30", "13h05", "12h50"],
+        gabarito: "C",
+        explicacao: "Subtraindo 1 hora de 14h35 temos 13h35. Subtraindo 30 minutos de 13h35, chegamos a 13h05."
+      }
+    ];
+
+    /* =========================================================================
+       2. TEXTOS NARRATIVOS E MENSAGENS DE FEEDBACK
+       ========================================================================= */
+    const NARRATIVE_STEPS = {
+      1: {
+        id: "narrativa-1",
+        image: "imagens/narrativa-1.webp",
+        alt: "Sala de aula iluminada pela manhã com a professora perto do quadro e alunos olhando surpresos para o relógio de parede brilhando.",
+        title: "Capítulo 1 — O relógio parou",
+        paragraphs: [
+          "Era uma manhã comum na escola…",
+          "Os alunos estavam terminando a aula de matemática.",
+          "De repente…",
+          "O relógio da sala parou…"
+        ],
+        buttonText: "CONTINUAR"
+      },
+      2: {
+        id: "narrativa-2",
+        image: "imagens/narrativa-2.webp",
+        alt: "Alunos observando o pátio da escola congelado no tempo, com uma bola suspensa no ar e folhas paradas durante a queda.",
+        title: "Capítulo 2 — Presos na escola",
+        paragraphs: [
+          "O sinal não tocou.",
+          "O recreio não começou.",
+          "Os alunos ficaram presos na aula, porque o tempo deixou de passar!"
+        ],
+        buttonText: "CONTINUAR"
+      },
+      3: {
+        id: "narrativa-3",
+        image: "imagens/narrativa-3.webp",
+        alt: "A professora segurando o relógio antigo retirado da parede com um compartimento secreto e um pergaminho iluminado ao lado das três crianças.",
+        title: "Capítulo 3 — A mensagem misteriosa",
+        paragraphs: [
+          "A professora pegou o relógio para consertar. Atrás dele, ela encontrou uma mensagem:",
+          "“O tempo foi embaralhado. Horas e minutos perderam o caminho. Só quem entende o tempo poderá organizá-lo novamente.”"
+        ],
+        buttonText: "CONTINUAR"
+      },
+      4: {
+        id: "narrativa-4",
+        image: "imagens/narrativa-4.webp",
+        alt: "As três crianças com distintivos de relógio diante de uma grande porta mecânica com cadeado de quatro espaços numéricos e a professora incentivando ao fundo.",
+        title: "Capítulo 4 — Os guardiões do tempo",
+        paragraphs: [
+          "Vocês foram escolhidos como guardiões do tempo e precisam resolver os desafios de matemática para descobrir a senha que faz o tempo circular novamente!"
+        ],
+        buttonText: "INICIAR MISSÃO"
+      }
+    };
+
+    const SUCCESS_MESSAGES = [
+      "PARABÉNS! VOCÊ ACERTOU!",
+      "EXCELENTE! MAIS UM PASSO PARA LIBERTAR O TEMPO!",
+      "MUITO BEM, GUARDIÃO DO TEMPO!",
+      "VOCÊ DESVENDOU MAIS UM ENIGMA!",
+      "RESPOSTA CORRETA! CONTINUE ASSIM!"
+    ];
+
+    const ERROR_MESSAGES = [
+      "NÃO FOI DESSA VEZ!",
+      "OPS! O TEMPO CONTINUA EMBARALHADO!",
+      "QUASE LÁ! CONTINUE TENTANDO!",
+      "NÃO DESISTA, GUARDIÃO DO TEMPO!",
+      "AINDA TEMOS OUTROS ENIGMAS PARA RESOLVER!"
+    ];
+
+    /* =========================================================================
+       3. SISTEMA SONORO (COM FALLBACK WEB AUDIO API E CONTROLE DE SOBREPOSIÇÃO)
+       ========================================================================= */
+    const SoundManager = (() => {
+      const SOUND_FILES = {
+        "musica": "sons/musica.mp3",
+        "tic-tac": "sons/tic-tac.mp3",
+        "clique": "sons/clique.mp3",
+        "acerto": "sons/acerto.mp3",
+        "erro": "sons/erro.mp3",
+        "tempo-esgotado": "sons/tempo-esgotado.mp3",
+        "pista-liberada": "sons/pista-liberada.mp3",
+        "pista-bloqueada": "sons/pista-bloqueada.mp3",
+        "vitoria-final": "sons/vitoria-final.mp3",
+        "derrota-final": "sons/derrota-final.mp3"
+      };
+
+      let enabled = true;
+      let userInteracted = false;
+      let bgAudio = null;
+      let bgAvailable = false;
+      let activeSfx = null;
+      let audioCtx = null;
+
+      function ensureContext() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function initBgMusic() {
+        if (bgAudio) return;
+        bgAudio = new Audio(SOUND_FILES["musica"]);
+        bgAudio.loop = true;
+        bgAudio.volume = 0.22;
+        bgAudio.addEventListener("canplaythrough", () => {
+          bgAvailable = true;
+          if (enabled && userInteracted && bgAudio.paused) {
+            bgAudio.play().catch(() => {});
+          }
+        }, { once: true });
+        bgAudio.addEventListener("error", () => {
+          bgAvailable = false;
+        }, { once: true });
+      }
+
+      function unlock() {
+        userInteracted = true;
+        ensureContext();
+        initBgMusic();
+        if (enabled && bgAudio && bgAvailable && bgAudio.paused) {
+          bgAudio.play().catch(() => {});
+        }
+      }
+
+      function setEnabled(val) {
+        enabled = Boolean(val);
+        if (!enabled) {
+          if (bgAudio && !bgAudio.paused) bgAudio.pause();
+          stopActiveSfx();
+        } else if (userInteracted) {
+          ensureContext();
+          initBgMusic();
+          if (bgAudio && bgAvailable) {
+            bgAudio.play().catch(() => {});
+          }
+        }
+      }
+
+      function isEnabled() {
+        return enabled;
+      }
+
+      function stopActiveSfx() {
+        if (activeSfx) {
+          try {
+            activeSfx.pause();
+            activeSfx.currentTime = 0;
+          } catch (_) {}
+          activeSfx = null;
+        }
+      }
+
+      function playSynthFallback(name) {
+        if (!enabled) return;
+        ensureContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (name === "clique") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (name === "tic-tac") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(840, now);
+          gain.gain.setValueAtTime(0.035, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        } else if (name === "acerto") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        } else if (name === "erro" || name === "pista-bloqueada") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(330, now);
+          osc.frequency.linearRampToValueAtTime(250, now + 0.24);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (name === "tempo-esgotado") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(520, now + 0.16);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else if (name === "pista-liberada" || name === "vitoria-final") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.11);
+          osc.frequency.setValueAtTime(783.99, now + 0.22);
+          osc.frequency.setValueAtTime(1046.5, now + 0.33);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now);
+          osc.stop(now + 0.55);
+        } else if (name === "derrota-final") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(310, now);
+          osc.frequency.linearRampToValueAtTime(195, now + 0.45);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          osc.start(now);
+          osc.stop(now + 0.48);
+        }
+      }
+
+      function play(name) {
+        if (!enabled || !SOUND_FILES[name]) return;
+        if (name !== "tic-tac") {
+          stopActiveSfx();
+        }
+        try {
+          const audio = new Audio(SOUND_FILES[name]);
+          audio.volume = name === "tic-tac" ? 0.35 : 0.65;
+          if (name !== "tic-tac") {
+            activeSfx = audio;
+            audio.addEventListener("ended", () => {
+              if (activeSfx === audio) activeSfx = null;
+            }, { once: true });
+          }
+          audio.addEventListener("error", () => {
+            if (activeSfx === audio) activeSfx = null;
+            playSynthFallback(name);
+          }, { once: true });
+          audio.play().catch(() => {
+            if (activeSfx === audio) activeSfx = null;
+            playSynthFallback(name);
+          });
+        } catch (_) {
+          playSynthFallback(name);
+        }
+      }
+
+      return {
+        unlock,
+        setEnabled,
+        isEnabled,
+        play,
+        stopActiveSfx
+      };
+    })();
+
+    /* =========================================================================
+       4. COMPONENTE REUTILIZÁVEL DO RELÓGIO ANALÓGICO EM SVG
+       ========================================================================= */
+    function renderAnalogClockSVG(hora, minuto) {
+      const hour12 = ((hora % 12) + 12) % 12;
+      const minuteAngle = minuto * 6;
+      const hourAngle = hour12 * 30 + minuto * 0.5;
+
+      let ticks = "";
+      for (let i = 0; i < 60; i++) {
+        const angle = i * 6;
+        const isMajor = i % 5 === 0;
+        const y1 = isMajor ? 16 : 18;
+        const y2 = isMajor ? 28 : 24;
+        const strokeWidth = isMajor ? 3.2 : 1.5;
+        const strokeColor = isMajor ? "#8D2036" : "#6D4C52";
+        ticks += `<line x1="120" y1="${y1}" x2="120" y2="${y2}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="round" transform="rotate(${angle} 120 120)" />`;
+      }
+
+      let numbers = "";
+      for (let n = 1; n <= 12; n++) {
+        const rad = ((n * 30) - 90) * (Math.PI / 180);
+        const r = 74;
+        const x = (120 + r * Math.cos(rad)).toFixed(1);
+        const y = (120 + r * Math.sin(rad)).toFixed(1);
+        numbers += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="21" fill="#2A1217">${n}</text>`;
+      }
+
+      return `
+        <svg viewBox="0 0 240 240" role="img" aria-label="Relógio analógico de ponteiros para leitura" focusable="false">
+          <circle cx="120" cy="120" r="112" fill="#8D2036" />
+          <circle cx="120" cy="120" r="103" fill="#F6F5E3" stroke="#D9A438" stroke-width="3" />
+          ${ticks}
+          ${numbers}
+          <!-- Ponteiro das horas (curto, grosso, vinho) -->
+          <line x1="120" y1="126" x2="120" y2="66" stroke="#8D2036" stroke-width="8.5" stroke-linecap="round" transform="rotate(${hourAngle} 120 120)" />
+          <!-- Ponteiro dos minutos (comprido, verde-escuro) -->
+          <line x1="120" y1="128" x2="120" y2="36" stroke="#2F5A1E" stroke-width="5.5" stroke-linecap="round" transform="rotate(${minuteAngle} 120 120)" />
+          <!-- Círculo central -->
+          <circle cx="120" cy="120" r="9" fill="#8D2036" stroke="#D9A438" stroke-width="2.5" />
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       5. ILUSTRAÇÕES VETORIAIS TEMÁTICAS DE FALLBACK (CASO WEBP NÃO EXISTA)
+       ========================================================================= */
+    function getIllustrationFallbackSVG(key) {
+      const commonBg = `<rect width="400" height="400" fill="#E4E4C5"/><circle cx="200" cy="200" r="175" fill="#D3E4C5"/>`;
+      const mascoteFeliz = `
+        <g transform="translate(200,205)">
+          <circle cx="0" cy="0" r="68" fill="#8D2036"/>
+          <circle cx="0" cy="0" r="57" fill="#F6F5E3" stroke="#D9A438" stroke-width="4"/>
+          <circle cx="-20" cy="-12" r="7" fill="#2A1217"/><circle cx="20" cy="-12" r="7" fill="#2A1217"/>
+          <circle cx="-18" cy="-14" r="2.5" fill="#FFF"/><circle cx="22" cy="-14" r="2.5" fill="#FFF"/>
+          <path d="M-22 14 Q0 34 22 14" fill="none" stroke="#8D2036" stroke-width="5" stroke-linecap="round"/>
+          <path d="M-66 -15 Q-95 -45 -82 -70" fill="none" stroke="#8D2036" stroke-width="7" stroke-linecap="round"/>
+          <path d="M66 -15 Q95 -45 82 -70" fill="none" stroke="#8D2036" stroke-width="7" stroke-linecap="round"/>
+        </g>`;
+
+      const scenes = {
+        "tela-inicial": `
+          ${commonBg}
+          <g class="spin-slow" transform="translate(95,95)">
+            <circle r="34" fill="none" stroke="#D9A438" stroke-width="10" stroke-dasharray="14 8"/>
+            <circle r="16" fill="#8D2036"/>
+          </g>
+          <g class="spin-slow" transform="translate(310,110)">
+            <circle r="28" fill="none" stroke="#8D2036" stroke-width="8" stroke-dasharray="12 7"/>
+            <circle r="12" fill="#B9D48B"/>
+          </g>
+          <circle cx="200" cy="195" r="96" fill="#8D2036"/>
+          <circle cx="200" cy="195" r="82" fill="#F6F5E3" stroke="#D9A438" stroke-width="5"/>
+          <line x1="200" y1="195" x2="200" y2="135" stroke="#8D2036" stroke-width="8" stroke-linecap="round"/>
+          <line x1="200" y1="195" x2="245" y2="195" stroke="#2F5A1E" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="200" cy="195" r="10" fill="#8D2036"/>
+          <rect x="135" y="315" width="130" height="48" rx="12" fill="#8D2036"/>
+          <rect x="150" y="327" width="20" height="24" rx="4" fill="#E4E4C5"/>
+          <rect x="177" y="327" width="20" height="24" rx="4" fill="#E4E4C5"/>
+          <rect x="204" y="327" width="20" height="24" rx="4" fill="#E4E4C5"/>
+          <rect x="231" y="327" width="20" height="24" rx="4" fill="#E4E4C5"/>`,
+        "selecao-nivel": `
+          ${commonBg}
+          <rect x="45" y="265" width="85" height="65" rx="10" fill="#8D2036"/>
+          <circle cx="87" cy="215" r="42" fill="#B9D48B" stroke="#8D2036" stroke-width="5"/>
+          <circle cx="87" cy="215" r="30" fill="#F6F5E3"/>
+          <rect x="157" y="245" width="86" height="85" rx="10" fill="#8D2036"/>
+          <circle cx="200" cy="190" r="48" fill="#D9A438" stroke="#8D2036" stroke-width="5"/>
+          <circle cx="200" cy="190" r="35" fill="#F6F5E3"/>
+          <rect x="270" y="220" width="85" height="110" rx="10" fill="#8D2036"/>
+          <circle cx="312" cy="160" r="54" fill="#8D2036" stroke="#D9A438" stroke-width="5"/>
+          <circle cx="312" cy="160" r="39" fill="#F6F5E3"/>`,
+        "narrativa-1": `
+          ${commonBg}
+          <rect x="65" y="90" width="270" height="150" rx="14" fill="#2F5A1E" stroke="#8D2036" stroke-width="6"/>
+          <circle cx="200" cy="165" r="56" fill="#8D2036"/>
+          <circle cx="200" cy="165" r="45" fill="#F6F5E3" stroke="#D9A438" stroke-width="4"/>
+          <line x1="200" y1="165" x2="200" y2="132" stroke="#8D2036" stroke-width="6" stroke-linecap="round"/>
+          <line x1="200" y1="165" x2="226" y2="165" stroke="#2F5A1E" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="115" cy="125" r="7" fill="#D9A438"/><circle cx="285" cy="125" r="7" fill="#D9A438"/>
+          <circle cx="130" cy="210" r="6" fill="#D9A438"/><circle cx="270" cy="210" r="6" fill="#D9A438"/>`,
+        "narrativa-2": `
+          ${commonBg}
+          <rect x="75" y="75" width="250" height="220" rx="16" fill="#B9D48B" stroke="#8D2036" stroke-width="6"/>
+          <circle cx="165" cy="165" r="28" fill="#CE0A31" stroke="#8D2036" stroke-width="4"/>
+          <path d="M145 155 Q165 170 185 155" fill="none" stroke="#E4E4C5" stroke-width="4"/>
+          <ellipse cx="255" cy="145" rx="18" ry="10" transform="rotate(-25 255 145)" fill="#4B6B24"/>
+          <ellipse cx="240" cy="215" rx="16" ry="9" transform="rotate(20 240 215)" fill="#8D2036"/>`,
+        "narrativa-3": `
+          ${commonBg}
+          <rect x="105" y="95" width="190" height="215" rx="16" fill="#F5E6B8" stroke="#8D2036" stroke-width="6"/>
+          <circle cx="200" cy="165" r="34" fill="none" stroke="#D9A438" stroke-width="8" stroke-dasharray="12 6"/>
+          <line x1="140" y1="225" x2="260" y2="225" stroke="#8D2036" stroke-width="5" stroke-linecap="round"/>
+          <line x1="140" y1="250" x2="260" y2="250" stroke="#8D2036" stroke-width="5" stroke-linecap="round"/>
+          <line x1="140" y1="275" x2="220" y2="275" stroke="#8D2036" stroke-width="5" stroke-linecap="round"/>`,
+        "narrativa-4": `
+          ${commonBg}
+          <path d="M105 340 L105 150 A95 95 0 0 1 295 150 L295 340 Z" fill="#8D2036" stroke="#5F1121" stroke-width="6"/>
+          <circle cx="200" cy="215" r="56" fill="#D9A438" stroke="#5F1121" stroke-width="5"/>
+          <rect x="155" y="203" width="90" height="26" rx="6" fill="#E4E4C5"/>`,
+        "acerto": `
+          ${commonBg}
+          ${mascoteFeliz}
+          <polygon points="95,90 102,108 120,108 106,119 111,136 95,126 79,136 84,119 70,108 88,108" fill="#D9A438"/>
+          <polygon points="305,95 312,113 330,113 316,124 321,141 305,131 289,141 294,124 280,113 298,113" fill="#4B6B24"/>`,
+        "erro": `
+          ${commonBg}
+          <g transform="translate(200,205)">
+            <circle cx="0" cy="0" r="68" fill="#8D2036"/>
+            <circle cx="0" cy="0" r="57" fill="#F6F5E3" stroke="#D9A438" stroke-width="4"/>
+            <circle cx="-20" cy="-10" r="7" fill="#2A1217"/><circle cx="20" cy="-10" r="7" fill="#2A1217"/>
+            <path d="M-30 -26 Q-18 -34 -8 -24" fill="none" stroke="#8D2036" stroke-width="4" stroke-linecap="round"/>
+            <path d="M-16 20 Q0 12 16 20" fill="none" stroke="#8D2036" stroke-width="5" stroke-linecap="round"/>
+          </g>`,
+        "tempo-esgotado": `
+          ${commonBg}
+          <path d="M135 90 L265 90 L215 200 L265 310 L135 310 L185 200 Z" fill="#F6F5E3" stroke="#8D2036" stroke-width="7"/>
+          <polygon points="155,302 245,302 200,235" fill="#D9A438"/>
+          <rect x="125" y="80" width="150" height="16" rx="8" fill="#8D2036"/>
+          <rect x="125" y="304" width="150" height="16" rx="8" fill="#8D2036"/>`,
+        "pista-liberada": `
+          ${commonBg}
+          <rect x="105" y="205" width="190" height="110" rx="14" fill="#8D2036" stroke="#5F1121" stroke-width="5"/>
+          <path d="M105 205 L125 145 L275 145 L295 205 Z" fill="#D9A438" stroke="#8D2036" stroke-width="5"/>
+          <rect x="150" y="95" width="100" height="75" rx="10" fill="#F6F5E3" stroke="#4B6B24" stroke-width="4"/>`,
+        "pista-bloqueada": `
+          ${commonBg}
+          <rect x="105" y="195" width="190" height="120" rx="14" fill="#8D2036" stroke="#5F1121" stroke-width="5"/>
+          <path d="M168 195 L168 155 A32 32 0 0 1 232 155 L232 195" fill="none" stroke="#5F1121" stroke-width="14" stroke-linecap="round"/>
+          <circle cx="200" cy="245" r="14" fill="#D9A438"/>`,
+        "desafio-final": `
+          ${commonBg}
+          <circle cx="200" cy="215" r="135" fill="none" stroke="#8D2036" stroke-width="14" stroke-dasharray="22 12"/>
+          <path d="M148 165 L148 118 A52 52 0 0 1 252 118 L252 165" fill="none" stroke="#8D2036" stroke-width="18" stroke-linecap="round"/>
+          <rect x="115" y="160" width="170" height="150" rx="24" fill="#D9A438" stroke="#8D2036" stroke-width="7"/>
+          <rect x="135" y="212" width="130" height="46" rx="10" fill="#F6F5E3" stroke="#8D2036" stroke-width="3"/>`,
+        "vitoria-final": `
+          ${commonBg}
+          ${mascoteFeliz}
+          <path d="M165 110 L165 82 A35 35 0 0 1 235 82" fill="none" stroke="#4B6B24" stroke-width="12" stroke-linecap="round"/>`,
+        "derrota-final": `
+          ${commonBg}
+          <path d="M115 335 L115 155 A85 85 0 0 1 285 155 L285 335 Z" fill="#8D2036"/>
+          <rect x="160" y="210" width="80" height="72" rx="12" fill="#D9A438"/>
+          <path d="M178 210 L178 186 A22 22 0 0 1 222 186 L222 210" fill="none" stroke="#D9A438" stroke-width="10"/>`
+      };
+
+      return `<svg viewBox="0 0 400 400" role="img" aria-label="Ilustração temática">${scenes[key] || scenes["tela-inicial"]}</svg>`;
+    }
+
+    function renderIllustrationHTML(imagePath, fallbackKey, altText) {
+      return `
+        <div class="illustration-col">
+          <div class="illustration-frame">
+            <img
+              src="${imagePath}"
+              alt="${altText}"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="illustration-fallback" style="display:none;">
+              ${getIllustrationFallbackSVG(fallbackKey)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       6. GERENCIAMENTO DE ESTADO E PERSISTÊNCIA (LOCALSTORAGE)
+       ========================================================================= */
+    const STORAGE_KEY = "tempo_parou_game_state_v1";
+
+    const defaultState = {
+      screen: "tela-inicial",
+      level: null,
+      block: 1,
+      questionIndex: 0,
+      blockScore: 0,
+      blockScores: { 1: 0, 2: 0, 3: 0 },
+      completedBlocks: { 1: false, 2: false, 3: false },
+      unlockedClues: { 1: false, 2: false, 3: false },
+      timeRemaining: 60,
+      soundEnabled: true,
+      noTimeLimit: false,
+      enteredPassword: ["", "", "", ""],
+      lastFeedback: null
+    };
+
+    let state = { ...defaultState };
+    let timerInterval = null;
+    let deferredInstallPrompt = null;
+
+    function saveState() {
+      try {
+        const payload = {
+          screen: state.screen,
+          level: state.level,
+          block: state.block,
+          questionIndex: state.questionIndex,
+          blockScore: state.blockScore,
+          blockScores: state.blockScores,
+          completedBlocks: state.completedBlocks,
+          unlockedClues: state.unlockedClues,
+          soundEnabled: state.soundEnabled,
+          noTimeLimit: state.noTimeLimit
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function resetProgressKeepPreferences() {
+      const keepSound = state.soundEnabled;
+      const keepNoTimeLimit = state.noTimeLimit;
+      stopQuestionTimer();
+      state = {
+        ...defaultState,
+        blockScores: { 1: 0, 2: 0, 3: 0 },
+        completedBlocks: { 1: false, 2: false, 3: false },
+        unlockedClues: { 1: false, 2: false, 3: false },
+        enteredPassword: ["", "", "", ""],
+        soundEnabled: keepSound,
+        noTimeLimit: keepNoTimeLimit
+      };
+      saveState();
+    }
+
+    /* =========================================================================
+       7. CONTROLE DO CRONÔMETRO (60s -> 00s)
+       ========================================================================= */
+    function stopQuestionTimer() {
+      if (timerInterval !== null) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function formatSeconds(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function startQuestionTimer() {
+      stopQuestionTimer();
+      if (state.noTimeLimit || state.screen !== "questao") return;
+
+      state.timeRemaining = 60;
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        if (state.screen !== "questao") {
+          stopQuestionTimer();
+          return;
+        }
+
+        state.timeRemaining -= 1;
+
+        if (state.timeRemaining > 0) {
+          SoundManager.play("tic-tac");
+          updateTimerUI();
+        } else {
+          state.timeRemaining = 0;
+          updateTimerUI();
+          stopQuestionTimer();
+          handleTimeOut();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const timerBox = document.getElementById("question-timer-box");
+      const timerText = document.getElementById("question-timer-text");
+      const timerFill = document.getElementById("question-timer-fill");
+      if (!timerBox || !timerText || !timerFill) return;
+
+      timerText.textContent = formatSeconds(state.timeRemaining);
+      const pct = Math.max(0, Math.min(100, (state.timeRemaining / 60) * 100));
+      timerFill.style.width = `${pct}%`;
+
+      if (state.timeRemaining <= 10) {
+        timerBox.classList.add("timer-urgent");
+      } else {
+        timerBox.classList.remove("timer-urgent");
+      }
+    }
+
+    /* =========================================================================
+       8. CONSULTA DE QUESTÕES E PISTAS DO NÍVEL ATUAL
+       ========================================================================= */
+    function getBlockQuestions(level, block) {
+      return QUESTIONS_DB
+        .filter((q) => q.nivel === level && q.bloco === block)
+        .sort((a, b) => a.numero - b.numero);
+    }
+
+    function getCurrentQuestion() {
+      const list = getBlockQuestions(state.level, state.block);
+      return list[state.questionIndex] || list[0];
+    }
+
+    function getTotalAnsweredOverall() {
+      const completedCount = [1, 2, 3].reduce((acc, b) => {
+        if (b < state.block) return acc + 5;
+        if (b === state.block) {
+          if (state.screen === "pista-liberada" || state.screen === "pista-bloqueada") return acc + 5;
+          if (["acerto", "erro", "tempo-esgotado"].includes(state.screen)) return acc + state.questionIndex + 1;
+          return acc + state.questionIndex;
+        }
+        return acc;
+      }, 0);
+      if (["desafio-final", "vitoria-final", "derrota-final"].includes(state.screen)) {
+        return 15;
+      }
+      return Math.min(15, Math.max(0, completedCount));
+    }
+
+    /* =========================================================================
+       9. ATUALIZAÇÃO DA BARRA SUPERIOR (HUD)
+       ========================================================================= */
+    function updateHUD() {
+      const hud = document.getElementById("top-hud");
+      const progressWrap = document.getElementById("hud-progress-wrap");
+      const progressFill = document.getElementById("hud-progress-fill");
+      const progressText = document.getElementById("hud-progress-text");
+      const progressBar = document.getElementById("hud-progressbar");
+      const soundBtn = document.getElementById("hud-sound-btn");
+      const fsBtn = document.getElementById("hud-fullscreen-btn");
+
+      if (state.screen === "tela-inicial") {
+        hud.classList.add("hidden");
+        return;
+      }
+
+      hud.classList.remove("hidden");
+      soundBtn.innerHTML = state.soundEnabled ? "🔊 SOM LIGADO" : "🔇 SOM DESLIGADO";
+      fsBtn.innerHTML = document.fullscreenElement ? "🗗 SAIR TELA CHEIA" : "⛶ TELA CHEIA";
+
+      const showProgress = state.level && !["selecionar-nivel", "narrativa-1", "narrativa-2", "narrativa-3", "narrativa-4"].includes(state.screen);
+      if (showProgress) {
+        progressWrap.style.display = "flex";
+        const done = getTotalAnsweredOverall();
+        const pct = Math.round((done / 15) * 100);
+        progressFill.style.width = `${pct}%`;
+        progressText.textContent = `${done}/15`;
+        progressBar.setAttribute("aria-valuenow", String(done));
+      } else {
+        progressWrap.style.display = "none";
+      }
+    }
+
+    /* =========================================================================
+       10. RENDERIZAÇÃO DAS TELAS DO FLUXO DO JOGO
+       ========================================================================= */
+    function navigateTo(screenName) {
+      stopQuestionTimer();
+      state.screen = screenName;
+      saveState();
+      renderCurrentScreen();
+    }
+
+    function renderCurrentScreen() {
+      updateHUD();
+      const container = document.getElementById("screen-container");
+      const confettiLayer = document.getElementById("confetti-layer");
+      confettiLayer.innerHTML = "";
+
+      switch (state.screen) {
+        case "tela-inicial":
+          container.innerHTML = renderTelaInicial();
+          bindTelaInicial();
+          break;
+        case "selecionar-nivel":
+          container.innerHTML = renderSelecionarNivel();
+          bindSelecionarNivel();
+          break;
+        case "narrativa-1":
+        case "narrativa-2":
+        case "narrativa-3":
+        case "narrativa-4": {
+          const step = Number(state.screen.split("-")[1]);
+          container.innerHTML = renderNarrativa(step);
+          bindNarrativa(step);
+          break;
+        }
+        case "questao":
+          container.innerHTML = renderQuestao();
+          bindQuestao();
+          startQuestionTimer();
+          break;
+        case "acerto":
+        case "erro":
+        case "tempo-esgotado":
+          container.innerHTML = renderFeedback(state.screen);
+          bindFeedback();
+          break;
+        case "pista-liberada":
+          container.innerHTML = renderPistaLiberada();
+          bindPistaLiberada();
+          break;
+        case "pista-bloqueada":
+          container.innerHTML = renderPistaBloqueada();
+          bindPistaBloqueada();
+          break;
+        case "desafio-final":
+          container.innerHTML = renderDesafioFinal();
+          bindDesafioFinal();
+          break;
+        case "vitoria-final":
+          container.innerHTML = renderVitoriaFinal();
+          bindVitoriaFinal();
+          launchConfetti();
+          break;
+        case "derrota-final":
+          container.innerHTML = renderDerrotaFinal();
+          bindDerrotaFinal();
+          break;
+        default:
+          state.screen = "tela-inicial";
+          container.innerHTML = renderTelaInicial();
+          bindTelaInicial();
+      }
+    }
+
+    /* --- 10.1 TELA INICIAL --- */
+    function renderTelaInicial() {
+      return `
+        <section id="tela-inicial" class="screen-view" aria-label="Tela inicial do jogo">
+          <div class="two-col-equal-grid">
+            ${renderIllustrationHTML(
+              "imagens/tela-inicial.webp",
+              "tela-inicial",
+              "Sala de aula misteriosa com um relógio antigo parado no centro, engrenagens flutuando e três crianças observando."
+            )}
+            <div class="equal-col-card">
+              <div style="display:flex; flex-direction:column; gap:clamp(8px, 1.3vh, 14px);">
+                <span class="typo-badge">🕰️ ESCAPE ROOM PEDAGÓGICO</span>
+                <h1 class="typo-h1">O DIA EM QUE O TEMPO PAROU</h1>
+                <p class="typo-subtitle">Criado por Edneia Angélica Gomes</p>
+                <p class="typo-body">Jogue e aprenda sobre medidas de tempo!</p>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:clamp(10px, 1.4vh, 14px);">
+                <label class="toggle-pill" for="toggle-no-time-limit">
+                  <input type="checkbox" id="toggle-no-time-limit" ${state.noTimeLimit ? "checked" : ""} />
+                  <span>⏱️ MODO SEM LIMITE DE TEMPO</span>
+                </label>
+
+                <button type="button" class="btn btn-primary" id="btn-jogar" style="width:100%;">
+                  ▶️ JOGAR
+                </button>
+
+                <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;">
+                  <button type="button" class="btn btn-secondary" id="btn-som-inicial">
+                    ${state.soundEnabled ? "🔊 SOM LIGADO" : "🔇 SOM DESLIGADO"}
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="btn-tela-cheia-inicial">
+                    ${document.fullscreenElement ? "🗗 SAIR TELA CHEIA" : "⛶ TELA CHEIA"}
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="btn-instalar-inicial">
+                    📲 INSTALAR
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindTelaInicial() {
+      const toggleNoTime = document.getElementById("toggle-no-time-limit");
+      toggleNoTime.addEventListener("change", (e) => {
+        SoundManager.unlock();
+        state.noTimeLimit = e.target.checked;
+        SoundManager.play("clique");
+        saveState();
+      });
+
+      document.getElementById("btn-jogar").addEventListener("click", () => {
+        SoundManager.unlock();
+        SoundManager.play("clique");
+        resetProgressKeepPreferences();
+        navigateTo("selecionar-nivel");
+      });
+
+      document.getElementById("btn-som-inicial").addEventListener("click", (e) => {
+        SoundManager.unlock();
+        state.soundEnabled = !state.soundEnabled;
+        SoundManager.setEnabled(state.soundEnabled);
+        if (state.soundEnabled) SoundManager.play("clique");
+        e.currentTarget.innerHTML = state.soundEnabled ? "🔊 SOM LIGADO" : "🔇 SOM DESLIGADO";
+        saveState();
+      });
+
+      document.getElementById("btn-tela-cheia-inicial").addEventListener("click", () => {
+        SoundManager.unlock();
+        SoundManager.play("clique");
+        toggleFullscreen();
+      });
+
+      document.getElementById("btn-instalar-inicial").addEventListener("click", () => {
+        SoundManager.unlock();
+        SoundManager.play("clique");
+        triggerPWAInstall();
+      });
+    }
+
+    /* --- 10.2 SELEÇÃO DE DIFICULDADE --- */
+    function renderSelecionarNivel() {
+      return `
+        <section id="selecionar-nivel" class="screen-view" aria-label="Seleção do nível de dificuldade">
+          <div class="two-col-equal-grid">
+            ${renderIllustrationHTML(
+              "imagens/selecao-nivel.webp",
+              "selecao-nivel",
+              "Três relógios mágicos sobre pequenos pedestais representando os níveis fácil, médio e difícil."
+            )}
+            <div class="equal-col-card" style="gap:clamp(8px, 1.3vh, 14px);">
+              <div>
+                <span class="typo-badge">🧭 MISSÃO DOS GUARDIÕES</span>
+                <h1 class="typo-h1" style="margin-top:6px;">ESCOLHA O SEU DESAFIO!</h1>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:clamp(8px, 1.3vh, 14px); flex:1; justify-content:space-between;">
+                <button type="button" class="level-btn" data-level="facil">
+                  <span class="level-btn-title">🟢 FÁCIL</span>
+                  <span class="level-btn-desc">Aprenda a identificar as horas e os minutos.</span>
+                </button>
+
+                <button type="button" class="level-btn" data-level="medio">
+                  <span class="level-btn-title">🟡 MÉDIO</span>
+                  <span class="level-btn-desc">Leia relógios e resolva problemas envolvendo o tempo.</span>
+                </button>
+
+                <button type="button" class="level-btn" data-level="dificil">
+                  <span class="level-btn-title">🔴 DIFÍCIL</span>
+                  <span class="level-btn-desc">Resolva enigmas mais complexos envolvendo horas e minutos.</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindSelecionarNivel() {
+      document.querySelectorAll(".level-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          SoundManager.unlock();
+          SoundManager.play("clique");
+          const chosen = btn.getAttribute("data-level");
+          resetProgressKeepPreferences();
+          state.level = chosen;
+          navigateTo("narrativa-1");
+        });
+      });
+    }
+
+    /* --- 10.3 NARRATIVAS 1 A 4 --- */
+    function renderNarrativa(step) {
+      const item = NARRATIVE_STEPS[step];
+      const paragraphsHTML = item.paragraphs
+        .map((p) => `<p class="typo-body">${p}</p>`)
+        .join("");
+
+      return `
+        <section id="${item.id}" class="screen-view" aria-label="${item.title}">
+          <div class="two-col-equal-grid">
+            ${renderIllustrationHTML(item.image, item.id, item.alt)}
+            <div class="equal-col-card">
+              <div style="display:flex; flex-direction:column; gap:clamp(8px, 1.4vh, 14px);">
+                <span class="typo-badge">📖 HISTÓRIA • ${step}/4</span>
+                <h1 class="typo-h2">${item.title}</h1>
+                <div style="display:flex; flex-direction:column; gap:clamp(6px, 1.1vh, 12px);">
+                  ${paragraphsHTML}
+                </div>
+              </div>
+              <div style="margin-top:8px;">
+                <button type="button" class="btn btn-primary" id="btn-narrativa-next" style="width:100%;">
+                  ${item.buttonText} ➡️
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindNarrativa(step) {
+      document.getElementById("btn-narrativa-next").addEventListener("click", () => {
+        SoundManager.unlock();
+        SoundManager.play("clique");
+        if (step < 4) {
+          navigateTo(`narrativa-${step + 1}`);
+        } else {
+          state.block = 1;
+          state.questionIndex = 0;
+          state.blockScore = 0;
+          navigateTo("questao");
+        }
+      });
+    }
+
+    /* --- 10.4 TELA DE QUESTÃO --- */
+    function renderQuestao() {
+      const q = getCurrentQuestion();
+      const blockName = BLOCK_NAMES[state.block];
+      const levelName = LEVEL_LABELS[state.level];
+      const letters = ["A", "B", "C", "D"];
+
+      const optionsHTML = q.alternativas
+        .map((alt, idx) => {
+          const letter = letters[idx];
+          return `
+            <button type="button" class="option-btn" data-letter="${letter}" aria-label="Alternativa ${letter}: ${alt}">
+              <span class="option-letter">${letter}</span>
+              <span class="option-text">${alt}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      const timerSection = state.noTimeLimit
+        ? `
+          <div class="timer-box" aria-label="Modo sem limite de tempo ativado">
+            <div class="timer-header">
+              <span>⏱️ MODO SEM LIMITE DE TEMPO</span>
+              <span>∞</span>
+            </div>
+          </div>
+        `
+        : `
+          <div id="question-timer-box" class="timer-box" aria-live="off">
+            <div class="timer-header">
+              <span>⏳ TEMPO RESTANTE</span>
+              <span id="question-timer-text">01:00</span>
+            </div>
+            <div class="timer-track">
+              <div id="question-timer-fill" class="timer-fill"></div>
+            </div>
+          </div>
+        `;
+
+      return `
+        <section id="tela-questao" class="screen-view" aria-label="Desafio matemático">
+          <div class="two-col-equal-grid">
+            <!-- Coluna Esquerda -->
+            <div class="question-left-card">
+              <div class="question-meta">
+                <span class="typo-badge">NÍVEL ${levelName}</span>
+                <span class="typo-badge" style="background-color:var(--accent-green-dark);">
+                  QUESTÃO ${q.numero}/5 — ${blockName}
+                </span>
+              </div>
+
+              <div class="analog-clock-wrap">
+                ${renderAnalogClockSVG(q.hora, q.minuto)}
+              </div>
+
+              <div class="question-prompt-box">
+                <p class="typo-question">${q.enunciado}</p>
+              </div>
+
+              ${timerSection}
+            </div>
+
+            <!-- Coluna Direita -->
+            <div class="question-right-card">
+              <div class="options-list" role="group" aria-label="Alternativas de resposta">
+                ${optionsHTML}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindQuestao() {
+      const buttons = document.querySelectorAll(".option-btn");
+      let locked = false;
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (locked) return;
+          locked = true;
+          SoundManager.unlock();
+          stopQuestionTimer();
+
+          buttons.forEach((b) => { b.disabled = true; });
+
+          const selectedLetter = btn.getAttribute("data-letter");
+          const q = getCurrentQuestion();
+          const isCorrect = selectedLetter === q.gabarito;
+          const letters = ["A", "B", "C", "D"];
+          const correctIndex = letters.indexOf(q.gabarito);
+          const correctText = `${q.gabarito}) ${q.alternativas[correctIndex]}`;
+
+          if (isCorrect) {
+            state.blockScore += 1;
+            const msg = SUCCESS_MESSAGES[Math.floor(Math.random() * SUCCESS_MESSAGES.length)];
+            state.lastFeedback = {
+              type: "acerto",
+              headline: msg,
+              correctAnswer: correctText,
+              explanation: q.explicacao
+            };
+            SoundManager.play("acerto");
+            navigateTo("acerto");
+          } else {
+            const msg = ERROR_MESSAGES[Math.floor(Math.random() * ERROR_MESSAGES.length)];
+            state.lastFeedback = {
+              type: "erro",
+              headline: msg,
+              correctAnswer: correctText,
+              explanation: q.explicacao
+            };
+            SoundManager.play("erro");
+            navigateTo("erro");
+          }
+        });
+      });
+    }
+
+    function handleTimeOut() {
+      const q = getCurrentQuestion();
+      const letters = ["A", "B", "C", "D"];
+      const correctIndex = letters.indexOf(q.gabarito);
+      const correctText = `${q.gabarito}) ${q.alternativas[correctIndex]}`;
+
+      document.querySelectorAll(".option-btn").forEach((b) => { b.disabled = true; });
+
+      state.lastFeedback = {
+        type: "tempo-esgotado",
+        headline: "O TEMPO ACABOU!",
+        subheadline: "Ainda há outros desafios pela frente!",
+        correctAnswer: correctText,
+        explanation: q.explicacao
+      };
+      SoundManager.play("tempo-esgotado");
+      navigateTo("tempo-esgotado");
+    }
+
+    /* --- 10.5 TELAS DE FEEDBACK (ACERTO, ERRO E TEMPO ESGOTADO) --- */
+    function renderFeedback(type) {
+      const fb = state.lastFeedback || {
+        type,
+        headline: type === "acerto" ? "PARABÉNS! VOCÊ ACERTOU!" : "NÃO FOI DESSA VEZ!",
+        correctAnswer: "",
+        explanation: ""
+      };
+
+      const imageMap = {
+        "acerto": {
+          src: "imagens/acerto.webp",
+          alt: "Relógio mágico sorrindo e comemorando a resposta correta junto com um estudante."
+        },
+        "erro": {
+          src: "imagens/erro.webp",
+          alt: "Relógio mágico com expressão pensativa ao lado de uma engrenagem solta e um estudante."
+        },
+        "tempo-esgotado": {
+          src: "imagens/tempo-esgotado.webp",
+          alt: "Ampulheta mágica cuja areia terminou de cair ao lado de um despertador tocando."
+        }
+      };
+
+      const badgeText =
+        type === "acerto"
+          ? "✅ DESAFIO CONCLUÍDO"
+          : type === "tempo-esgotado"
+          ? "⏰ TEMPO ESGOTADO"
+          : "🔎 REVISÃO DO ENIGMA";
+
+      const extraDetails =
+        type === "acerto"
+          ? `<div class="highlight-panel">
+               <p class="typo-body"><strong>Resposta correta:</strong> ${fb.correctAnswer}</p>
+             </div>`
+          : `<div class="highlight-panel">
+               ${fb.subheadline ? `<p class="typo-body" style="margin-bottom:6px;">${fb.subheadline}</p>` : ""}
+               <p class="typo-body" style="color:var(--wine); margin-bottom:6px;"><strong>Resposta correta:</strong> ${fb.correctAnswer}</p>
+               <p class="typo-body">${fb.explanation}</p>
+             </div>`;
+
+      return `
+        <section id="${type}" class="screen-view" aria-label="${fb.headline}">
+          <div class="two-col-equal-grid">
+            ${renderIllustrationHTML(imageMap[type].src, type, imageMap[type].alt)}
+            <div class="equal-col-card">
+              <div style="display:flex; flex-direction:column; gap:clamp(8px, 1.4vh, 14px);">
+                <span class="typo-badge" style="${type !== "acerto" ? "background-color:var(--red-alert);" : ""}">
+                  ${badgeText}
+                </span>
+                <h1 class="typo-h2">${fb.headline}</h1>
+                ${extraDetails}
+              </div>
+              <div style="margin-top:8px;">
+                <button type="button" class="btn btn-primary" id="btn-feedback-continue" style="width:100%;">
+                  CONTINUAR ➡️
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindFeedback() {
+      document.getElementById("btn-feedback-continue").addEventListener("click", () => {
+        SoundManager.unlock();
+        SoundManager.play("clique");
+
+        if (state.questionIndex < 4) {
+          state.questionIndex += 1;
+          navigateTo("questao");
+        } else {
+          state.blockScores[state.block] = state.blockScore;
+          state.completedBlocks[state.block] = true;
+
+          if (state.blockScore >= 4) {
+            state.unlockedClues[state.block] = true;
+            SoundManager.play("pista-liberada");
+            navigateTo("pista-liberada");
+          } else {
+            SoundManager.play("pista-bloqueada");
+            navigateTo("pista-bloqueada");
+          }
+        }
+      });
+    }
+
+    /* --- 10.6 PISTA LIBERADA --- */
+    function renderPistaLiberada() {
+      const clue = CLUES_DATA[state.level][state.block - 1];
+      const blockName = BLOCK_NAMES[state.block];
+
+      return `
+        <section id="pista-liberada" class="screen-view" aria-label="Pista liberada">
+          <div class="two-col-equal-grid">
+            ${renderIllustrationHTML(
+              "imagens/pista-liberada.webp",
+              "pista-liberada",
+              "Baú antigo aberto com luz dourada iluminando um pergaminho flutuante ao lado do relógio mágico comemorando."
+            )}
+            <div class="equal-col-card">
+              <div style="display:flex; flex-direction:column; gap:clamp(8px, 1.3vh, 14px);">
+                <span class="typo-badge" style="background-color:var(--accent-green-dark);">
+                  🗝️ BLOCO ${blockName} CONCLUÍDO
+                </span>
+                <h1 class="typo-h2">PISTA LIBERADA!</h1>
+                <p class="typo-body">Você acertou <strong>${state.blockScore}</strong> de 5 questões!</p>
+
+                <div class="highlight-panel clue-glow">
+                  <p class="typo-subtitle" style="margin-bottom:6px;">
+                    📜 PISTA ${state.block}:
+                  </p>
+                  <p class="typo-body">${clue.enunciado}</p>
+                </div>
+              </div>
+
+              <div style="margin-top:8px;">
+                <button type="button" class="btn btn-primary" id="btn-clue-continue" style="width:100%;">
+                  CONTINUAR ➡️
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindPistaLiberada() {
+      document.getElementById("btn-clue-continue").addEventListener("click", () => {
+        SoundManager.unlock();
+        SoundManager.play("clique");
+        advanceAfterClueScreen();
+      });
+    }
+
+    /* --- 10.7 PISTA BLOQUEADA --- */
+    function renderPistaBloqueada() {
+      const blockName = BLOCK_NAMES[state.block];
+
+      return `
+        <section id="pista-bloqueada" class="screen-view" aria-label="Pista bloqueada">
+          <div class="two-col-equal-grid">
+            ${renderIllustrationHTML(
+              "imagens/pista-bloqueada.webp",
+              "pista-bloqueada",
+              "Baú antigo fechado por um grande cadeado vinho enquanto o relógio mágico segura uma chave."
+            )}
+            <div class="equal-col-card">
+              <div style="display:flex; flex-direction:column; gap:clamp(8px, 1.3vh, 14px);">
+                <span class="typo-badge" style="background-color:var(--red-alert);">
+                  🔒 BLOCO ${blockName}
+                </span>
+                <h1 class="typo-h2">PISTA BLOQUEADA!</h1>
+                <p class="typo-body">Você acertou <strong>${state.blockScore}</strong> de 5 questões.</p>
+                <div class="highlight-panel">
+                  <p class="typo-body">
+                    Para liberar esta pista, você precisa acertar pelo menos quatro desafios.
+                  </p>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                <button type="button" class="btn btn-primary" id="btn-retry-block" style="width:100%;">
+                  🔄 TENTAR NOVAMENTE
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-skip-block" style="width:100%;">
+                  CONTINUAR O JOGO ➡️
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindPistaBloqueada() {
+      document.getElementById("btn-retry-block").addEventListener("click", () => {
+        SoundManager.unlock();
+        SoundManager.play("clique");
+        state.blockScore = 0;
+        state.blockScores[state.block] = 0;
+        state.completedBlocks[state.block] = false;
+        state.questionIndex = 0;
+        navigateTo("questao");
+      });
+
+      document.getElementById("btn-skip-block").addEventListener("click", () => {
+        SoundManager.unlock();
+        SoundManager.play("clique");
+        advanceAfterClueScreen();
+      });
+    }
+
+    function advanceAfterClueScreen() {
+      if (state.block < 3) {
+        state.block += 1;
+        state.questionIndex = 0;
+        state.blockScore = 0;
+        navigateTo("questao");
+      } else {
+        state.enteredPassword = ["", "", "", ""];
+        navigateTo("desafio-final");
+      }
+    }
+
+    /* --- 10.8 DESAFIO FINAL — O CADEADO DO TEMPO --- */
+    function renderDesafioFinal() {
+      const cluesList = CLUES_DATA[state.level];
+
+      const clueCardsHTML = [1, 2, 3]
+        .map((num) => {
+          const isUnlocked = state.unlockedClues[num];
+          const clueObj = cluesList[num - 1];
+          if (isUnlocked) {
+            return `
+              <div class="clue-card unlocked">
+                <div class="clue-card-title">🗝️ PISTA ${num} — DESBLOQUEADA</div>
+                <div class="clue-card-text">${clueObj.enunciado}</div>
+              </div>
+            `;
+          }
+          return `
+            <div class="clue-card locked">
+              <div class="clue-card-title">🔒 PISTA ${num}</div>
+              <div class="clue-card-text">PISTA NÃO LIBERADA</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const digitsHTML = [0, 1, 2, 3]
+        .map(
+          (i) => `
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="1"
+              class="digit-box"
+              id="lock-digit-${i}"
+              data-index="${i}"
+              value="${state.enteredPassword[i] || ""}"
+              aria-label="Algarismo ${i + 1} da senha do cadeado"
+              autocomplete="off"
+            />
+          `
+        )
+        .join("");
+
+      const numpadButtons = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "⌫", "LIMPAR"]
+        .map(
+          (key) => `
+            <button type="button" class="numpad-btn" data-key="${key}" aria-label="Tecla ${key}">
+              ${key}
+            </button>
+          `
+        )
+        .join("");
+
+      const allFilled = state.enteredPassword.every((d) => /^[0-9]$/.test(d));
+
+      return `
+        <section id="desafio-final" class="screen-view" aria-label="Desafio final — O cadeado do tempo">
+          <div class="two-col-equal-grid">
+            <!-- Coluna Esquerda -->
+            <div class="equal-col-card" style="align-items:center; text-align:center; gap:clamp(6px, 1vh, 10px);">
+              <h1 class="typo-h2">QUAL É A SENHA DO CADEADO DO TEMPO?</h1>
+              <p class="typo-body" style="font-size:clamp(0.95rem, 1.4vw, 1.15rem);">
+                Resolva as pistas que você conquistou. Depois, escreva os números das respostas, um ao lado do outro, seguindo a ordem das pistas: 1, 2 e 3. <strong>Não some os números!</strong>
+              </p>
+
+              <div style="width:clamp(100px, 16vh, 145px); height:clamp(100px, 16vh, 145px); border-radius:14px; overflow:hidden; border:2.5px solid var(--wine); flex-shrink:0;">
+                <img
+                  src="imagens/desafio-final.webp"
+                  alt="Grande cadeado mágico antigo sobre uma porta mecânica com engrenagens"
+                  style="width:100%; height:100%; object-fit:cover;"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                />
+                <div class="illustration-fallback" style="display:none;">
+                  ${getIllustrationFallbackSVG("desafio-final")}
+                </div>
+              </div>
+
+              <div class="padlock-inputs" role="group" aria-label="Quatro campos da senha do cadeado">
+                ${digitsHTML}
+              </div>
+
+              <div class="numpad-grid" role="group" aria-label="Teclado numérico virtual">
+                ${numpadButtons}
+              </div>
+
+              <button type="button" class="btn btn-primary" id="btn-unlock-time" style="width:100%;" ${allFilled ? "" : "disabled"}>
+                🔓 DESBLOQUEAR O TEMPO
+              </button>
+            </div>
+
+            <!-- Coluna Direita (mesma altura total da coluna esquerda) -->
+            <div class="equal-col-card">
+              <div class="clue-cards-stack">
+                ${clueCardsHTML}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindDesafioFinal() {
+      const inputs = [0, 1, 2, 3].map((i) => document.getElementById(`lock-digit-${i}`));
+      const unlockBtn = document.getElementById("btn-unlock-time");
+
+      function syncUnlockButton() {
+        const ready = state.enteredPassword.every((d) => /^[0-9]$/.test(d));
+        unlockBtn.disabled = !ready;
+      }
+
+      inputs.forEach((inp, idx) => {
+        inp.addEventListener("input", (e) => {
+          const val = e.target.value.replace(/[^0-9]/g, "");
+          if (val.length > 0) {
+            const digit = val.slice(-1);
+            inp.value = digit;
+            state.enteredPassword[idx] = digit;
+            SoundManager.unlock();
+            SoundManager.play("clique");
+            if (idx < 3) {
+              inputs[idx + 1].focus();
+            }
+          } else {
+            inp.value = "";
+            state.enteredPassword[idx] = "";
+          }
+          syncUnlockButton();
+        });
+
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace") {
+            if (inp.value === "" && idx > 0) {
+              inputs[idx - 1].focus();
+              inputs[idx - 1].value = "";
+              state.enteredPassword[idx - 1] = "";
+            } else {
+              inp.value = "";
+              state.enteredPassword[idx] = "";
+            }
+            syncUnlockButton();
+          } else if (e.key === "ArrowLeft" && idx > 0) {
+            inputs[idx - 1].focus();
+          } else if (e.key === "ArrowRight" && idx < 3) {
+            inputs[idx + 1].focus();
+          } else if (e.key === "Enter" && !unlockBtn.disabled) {
+            unlockBtn.click();
+          }
+        });
+      });
+
+      document.querySelectorAll(".numpad-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          SoundManager.unlock();
+          SoundManager.play("clique");
+          const key = btn.getAttribute("data-key");
+
+          if (key === "LIMPAR") {
+            state.enteredPassword = ["", "", "", ""];
+            inputs.forEach((el) => { el.value = ""; });
+            inputs[0].focus();
+          } else if (key === "⌫") {
+            let lastFilled = -1;
+            for (let i = 3; i >= 0; i--) {
+              if (state.enteredPassword[i] !== "") {
+                lastFilled = i;
+                break;
+              }
+            }
+            if (lastFilled >= 0) {
+              state.enteredPassword[lastFilled] = "";
+              inputs[lastFilled].value = "";
+              inputs[lastFilled].focus();
+            }
+          } else {
+            const emptyIdx = state.enteredPassword.findIndex((d) => d === "");
+            const targetIdx = emptyIdx !== -1 ? emptyIdx : 3;
+            state.enteredPassword[targetIdx] = key;
+            inputs[targetIdx].value = key;
+            if (targetIdx < 3) inputs[targetIdx + 1].focus();
+          }
+          syncUnlockButton();
+        });
+      });
+
+      unlockBtn.addEventListener("click", () => {
+        SoundManager.unlock();
+        const attempt = state.enteredPassword.join("");
+        const expected = FINAL_PASSWORDS[state.level];
+
+        if (attempt === expected) {
+          SoundManager.play("vitoria-final");
+          navigateTo("vitoria-final");
+        } else {
+          SoundManager.play("derrota-final");
+          navigateTo("derrota-final");
+        }
+      });
+
+      setTimeout(() => {
+        if (inputs[0]) inputs[0].focus();
+      }, 60);
+    }
+
+    /* --- 10.9 VITÓRIA FINAL --- */
+    function renderVitoriaFinal() {
+      const s1 = state.blockScores[1] || 0;
+      const s2 = state.blockScores[2] || 0;
+      const s3 = state.blockScores[3] || 0;
+      const totalHits = s1 + s2 + s3;
+      const cluesEarned = [1, 2, 3].filter((n) => state.unlockedClues[n]).length;
+
+      return `
+        <section id="vitoria-final" class="screen-view" aria-label="Vitória final">
+          <div class="two-col-equal-grid">
+            ${renderIllustrationHTML(
+              "imagens/vitoria-final.webp",
+              "vitoria-final",
+              "Pátio da escola cheio de vida com as crianças comemorando, o relógio funcionando e o cadeado aberto."
+            )}
+            <div class="equal-col-card">
+              <div style="display:flex; flex-direction:column; gap:clamp(8px, 1.3vh, 14px);">
+                <span class="typo-badge" style="background-color:var(--accent-green-dark);">
+                  🎉 MISSÃO CUMPRIDA!
+                </span>
+                <h1 class="typo-h2">PARABÉNS, VOCÊ CONSEGUIU DESBLOQUEAR O TEMPO!</h1>
+                <p class="typo-body">
+                  Os relógios voltaram a funcionar, o sinal finalmente tocou e o recreio pôde começar! Você é um verdadeiro guardião do tempo!
+                </p>
+
+                <div class="summary-grid" aria-label="Resumo da partida">
+                  <div class="summary-item">Nível concluído: <span>${LEVEL_LABELS[state.level]}</span></div>
+                  <div class="summary-item">Pistas conquistadas: <span>${cluesEarned} de 3</span></div>
+                  <div class="summary-item">Bloco Aprendiz: <span>${s1}/5</span></div>
+                  <div class="summary-item">Bloco Veterano: <span>${s2}/5</span></div>
+                  <div class="summary-item">Bloco Mestre: <span>${s3}/5</span></div>
+                  <div class="summary-item">Total de acertos: <span>${totalHits}/15</span></div>
+                </div>
+              </div>
+
+              <div style="margin-top:8px;">
+                <button type="button" class="btn btn-primary" id="btn-play-again" style="width:100%;">
+                  🔄 JOGAR NOVAMENTE
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindVitoriaFinal() {
+      document.getElementById("btn-play-again").addEventListener("click", () => {
+        SoundManager.unlock();
+        SoundManager.play("clique");
+        resetProgressKeepPreferences();
+        navigateTo("selecionar-nivel");
+      });
+    }
+
+    function launchConfetti() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const layer = document.getElementById("confetti-layer");
+      const colors = ["#8D2036", "#B9D48B", "#D9A438", "#4B6B24", "#CE0A31"];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        layer.appendChild(piece);
+      }
+    }
+
+    /* --- 10.10 DERROTA FINAL --- */
+    function renderDerrotaFinal() {
+      return `
+        <section id="derrota-final" class="screen-view" aria-label="Derrota final">
+          <div class="two-col-equal-grid">
+            ${renderIllustrationHTML(
+              "imagens/derrota-final.webp",
+              "derrota-final",
+              "Grande porta do tempo fechada com cadeado trancado enquanto os três guardiões do tempo observam determinados."
+            )}
+            <div class="equal-col-card">
+              <div style="display:flex; flex-direction:column; gap:clamp(8px, 1.3vh, 14px);">
+                <span class="typo-badge" style="background-color:var(--red-alert);">
+                  🔒 CADEADO AINDA TRANCADO
+                </span>
+                <h1 class="typo-h2">VOCÊ FRACASSOU E VAI FICAR PRESO NO TEMPO!</h1>
+                <div class="highlight-panel">
+                  <p class="typo-body">
+                    Mas os guardiões do tempo nunca desistem. Tente novamente e descubra a senha correta!
+                  </p>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                <button type="button" class="btn btn-primary" id="btn-retry-same-level" style="width:100%;">
+                  🔄 TENTAR NOVAMENTE
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-change-level" style="width:100%;">
+                  🧭 ESCOLHER OUTRA DIFICULDADE
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindDerrotaFinal() {
+      document.getElementById("btn-retry-same-level").addEventListener("click", () => {
+        SoundManager.unlock();
+        SoundManager.play("clique");
+        const sameLevel = state.level;
+        resetProgressKeepPreferences();
+        state.level = sameLevel;
+        state.block = 1;
+        state.questionIndex = 0;
+        navigateTo("questao");
+      });
+
+      document.getElementById("btn-change-level").addEventListener("click", () => {
+        SoundManager.unlock();
+        SoundManager.play("clique");
+        resetProgressKeepPreferences();
+        navigateTo("selecionar-nivel");
+      });
+    }
+
+    /* =========================================================================
+       11. TELA CHEIA E INSTALAÇÃO PWA
+       ========================================================================= */
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          el.requestFullscreen().catch(() => {});
+        }
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      updateHUD();
+      const btnIni = document.getElementById("btn-tela-cheia-inicial");
+      if (btnIni) {
+        btnIni.innerHTML = document.fullscreenElement ? "🗗 SAIR TELA CHEIA" : "⛶ TELA CHEIA";
+      }
+    });
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function triggerPWAInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.finally(() => {
+          deferredInstallPrompt = null;
+        });
+        return;
+      }
+
+      const ua = navigator.userAgent.toLowerCase();
+      let msg = "Para instalar este aplicativo no seu dispositivo e jogar offline: abra o menu do navegador (⋮ ou ícone de compartilhamento) e selecione “Adicionar à tela inicial” ou “Instalar aplicativo”.";
+
+      if (/iphone|ipad|ipod/.test(ua)) {
+        msg = "No iPhone ou iPad (Safari): toque no ícone de Compartilhar na barra inferior e escolha “Adicionar à Tela de Início”.";
+      } else if (/android/.test(ua)) {
+        msg = "No Android (Chrome): toque nos três pontinhos (⋮) no canto superior direito e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.";
+      } else if (/windows|macintosh|linux/.test(ua)) {
+        msg = "No computador (Chrome ou Edge): clique no ícone de instalação na barra de endereços ou abra o menu do navegador e selecione “Instalar O dia em que o tempo parou”.";
+      }
+
+      document.getElementById("install-modal-body").textContent = msg;
+      document.getElementById("install-modal").classList.remove("hidden");
+    }
+
+    /* =========================================================================
+       12. INICIALIZAÇÃO DO APLICATIVO, HUD GLOBAL E SERVICE WORKER
+       ========================================================================= */
+    function initApp() {
+      document.getElementById("hud-sound-btn").addEventListener("click", () => {
+        SoundManager.unlock();
+        state.soundEnabled = !state.soundEnabled;
+        SoundManager.setEnabled(state.soundEnabled);
+        if (state.soundEnabled) SoundManager.play("clique");
+        updateHUD();
+        saveState();
+      });
+
+      document.getElementById("hud-fullscreen-btn").addEventListener("click", () => {
+        SoundManager.unlock();
+        SoundManager.play("clique");
+        toggleFullscreen();
+      });
+
+      document.getElementById("hud-home-btn").addEventListener("click", () => {
+        SoundManager.unlock();
+        SoundManager.play("clique");
+        navigateTo("tela-inicial");
+      });
+
+      document.getElementById("close-install-modal").addEventListener("click", () => {
+        SoundManager.play("clique");
+        document.getElementById("install-modal").classList.add("hidden");
+      });
+
+      const saved = loadSavedState();
+      if (saved) {
+        state.soundEnabled = saved.soundEnabled !== undefined ? saved.soundEnabled : true;
+        state.noTimeLimit = Boolean(saved.noTimeLimit);
+        SoundManager.setEnabled(state.soundEnabled);
+
+        const hasActiveMatch =
+          saved.level &&
+          saved.screen &&
+          !["tela-inicial", "selecionar-nivel", "vitoria-final"].includes(saved.screen);
+
+        if (hasActiveMatch) {
+          renderCurrentScreen();
+          const resumeModal = document.getElementById("resume-modal");
+          const resumeBody = document.getElementById("resume-modal-body");
+          resumeBody.textContent = `Encontramos uma missão salva no nível ${LEVEL_LABELS[saved.level]} (Bloco ${BLOCK_NAMES[saved.block || 1]}). Deseja continuar de onde parou ou iniciar um novo jogo?`;
+          resumeModal.classList.remove("hidden");
+
+          document.getElementById("btn-resume-game-modal").onclick = () => {
+            SoundManager.unlock();
+            SoundManager.play("clique");
+            resumeModal.classList.add("hidden");
+            state = {
+              ...defaultState,
+              ...saved,
+              timeRemaining: 60,
+              enteredPassword: ["", "", "", ""]
+            };
+            if (["acerto", "erro", "tempo-esgotado"].includes(state.screen)) {
+              if (state.questionIndex < 4) {
+                state.questionIndex += 1;
+                state.screen = "questao";
+              } else {
+                state.screen = state.blockScore >= 4 ? "pista-liberada" : "pista-bloqueada";
+              }
+            }
+            saveState();
+            renderCurrentScreen();
+          };
+
+          document.getElementById("btn-new-game-modal").onclick = () => {
+            SoundManager.unlock();
+            SoundManager.play("clique");
+            resumeModal.classList.add("hidden");
+            resetProgressKeepPreferences();
+            renderCurrentScreen();
+          };
+          return;
+        }
+      }
+
+      renderCurrentScreen();
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("sw.js").catch(() => {});
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>

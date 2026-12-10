@@ -1,0 +1,30 @@
+{
+  "name": "O dia em que o tempo parou — Escape Room Pedagógico",
+  "short_name": "Tempo Parou",
+  "description": "Escape room pedagógico sobre medidas de tempo para o 3º ano do Ensino Fundamental. Criado por Edneia Angélica Gomes.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#E4E4C5",
+  "theme_color": "#8D2036",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "imagens/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "imagens/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "imagens/icone-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
